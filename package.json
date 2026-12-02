@@ -7,6 +7,7 @@
     "format": "oxlint . && oxfmt .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
+    "test": "node --test && node skills/motion-curves/curves.js",
     "typecheck": "tsc"
   },
   "devDependencies": {

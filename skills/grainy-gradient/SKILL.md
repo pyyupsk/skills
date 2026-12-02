@@ -2,7 +2,7 @@
 name: grainy-gradient
 description: A dark grainy gradient background and the WebGL shader that draws it. A near-black ground, 2 or 3 soft fields of colour taken from the product or set by hand, edges dithered into sand instead of blurred, white grain over everything, and motion so slow it looks almost still. Includes a CSS/SVG fallback and a palette picker. Use when a cover, banner, hero, post, slide, thumbnail, social image or video needs a background, when the user says "grainy gradient", "grain gradient", "noise gradient", "พื้นหลังแบบ grain", or asks for a dark background that does not look like a stock gradient or AI.
 license: MIT
-compatibility: grain.js needs a browser with WebGL 1. palette.py needs Python 3 (`python3`, or `py` on Windows) and Pillow.
+compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.2 or later (or Bun) and ffmpeg on the PATH.
 ---
 
 # Grainy gradient
@@ -50,11 +50,11 @@ const stop = animate(canvas, draw); // a live page (see below)
 // on unmount: stop(); draw.destroy();
 ```
 
-1. Pick the colours. If the user gives none, run `python3 palette.py <screenshot-or-logo>`. Line 1 is the hex values. The lines after it show OKLCH and which colours it lifted out of mud (lightness 0.45 to 0.75, chroma 0.08 or more). It drops a colour too close to one already picked. If it finds fewer than 3, add the rest by hand: a lighter or deeper shade of the main colour, 0.12 or more apart in OKLab from every other colour (the distance `palette.py` uses), for example 0.15 apart in OKLCH lightness.
+1. Pick the colours. If the user gives none, run `node palette.ts <screenshot-or-logo>`. Line 1 is the hex values. The lines after it show OKLCH and which colours it lifted out of mud (lightness 0.45 to 0.75, chroma 0.08 or more). It drops a colour too close to one already picked. If it finds fewer than 3, add the rest by hand: a lighter or deeper shade of the main colour, 0.12 or more apart in OKLab from every other colour (the distance `palette.ts` uses), for example 0.15 apart in OKLCH lightness.
 2. Give each image its own seed, such as the file or composition id. The same seed always draws the same image.
 3. Mark every text block as a `quiet` box. The shader keeps the light out, with a soft edge. Text on a bright field is the most common failure.
 4. Check the text. Render the ground alone, measure the brightest spot behind each text block, and check contrast there. Large text needs 3:1. Use an off-white ink such as `#f4f3f1`, and the same colour at 56% for a softer note.
-5. Look at it. Serve this folder (`python3 -m http.server`) and open `preview.html?c=3c8fd3,e0b07a,1d5f8a&seed=x&w=1080&h=1350`. Add `&anim=1` to watch the loop, or `&fallback=1` to see the CSS fallback.
+5. Look at it. Serve this folder with any static server (`npx serve`) and open `preview.html?c=3c8fd3,e0b07a,1d5f8a&seed=x&w=1080&h=1350`. Add `&anim=1` to watch the loop, or `&fallback=1` to see the CSS fallback.
 
 ## Live pages
 

@@ -57,18 +57,18 @@ Stagger ordering options: index, reverse, center-out, random-seeded, by distance
 
 ## Easing (define each as a token)
 
-| Name          | Use                         | Remotion                              |
-| ------------- | --------------------------- | ------------------------------------- |
-| outExpo       | main arrivals               | `Easing.bezier(0.16,1,0.3,1)`         |
-| outQuint      | arrivals, softer            | `Easing.bezier(0.22,1,0.36,1)`        |
-| inOutCubic    | moves between points        | `Easing.bezier(0.65,0,0.35,1)`        |
-| inExpo        | exits                       | `Easing.bezier(0.7,0,0.84,0)`         |
-| outBack       | overshoot arrival           | `Easing.bezier(0.34,1.56,0.64,1)`     |
-| spring.settle | physical overshoot          | damping 14 / stiffness 140 / mass 0.8 |
-| spring.snap   | quick, tight                | damping 20 / stiffness 260 / mass 0.6 |
-| spring.soft   | no bounce                   | damping 200                           |
-| spring.heavy  | big objects                 | damping 12 / stiffness 90 / mass 1.4  |
-| linear        | marquee, loops, scrubs only | `Easing.linear`                       |
+| Name          | Use                         | Remotion                                     |
+| ------------- | --------------------------- | -------------------------------------------- |
+| outExpo       | main arrivals               | `Easing.bezier(0.16,1,0.3,1)`                |
+| outQuint      | arrivals, softer            | `Easing.bezier(0.22,1,0.36,1)`               |
+| inOutCubic    | moves between points        | `Easing.bezier(0.65,0,0.35,1)`               |
+| inExpo        | exits                       | `Easing.bezier(0.7,0,0.84,0)`                |
+| outBack       | overshoot arrival           | `Easing.bezier(0.34,1.56,0.64,1)`            |
+| spring.settle | physical overshoot          | `spring.settle` in `assets/motion-tokens.ts` |
+| spring.snap   | quick, tight                | `spring.snap` in `assets/motion-tokens.ts`   |
+| spring.soft   | no bounce                   | `spring.soft` in `assets/motion-tokens.ts`   |
+| spring.heavy  | big objects                 | `spring.heavy` in `assets/motion-tokens.ts`  |
+| linear        | marquee, loops, scrubs only | `Easing.linear`                              |
 
 ## Transitions
 

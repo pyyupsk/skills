@@ -50,7 +50,7 @@ const stop = animate(canvas, draw); // a live page (see below)
 // on unmount: stop(); draw.destroy();
 ```
 
-1. Pick the colours. If the user gives none, run `python3 palette.py <screenshot-or-logo>`. Line 1 is the hex values. The lines after it show OKLCH and which colours it lifted out of mud (lightness 0.45 to 0.75, chroma 0.08 or more). It drops a colour too close to one already picked. If it finds fewer than 3, add the rest by hand: a lighter or deeper shade of the main colour, apart in OKLCH lightness by 0.15 or more, or a hue 40 degrees or more away.
+1. Pick the colours. If the user gives none, run `python3 palette.py <screenshot-or-logo>`. Line 1 is the hex values. The lines after it show OKLCH and which colours it lifted out of mud (lightness 0.45 to 0.75, chroma 0.08 or more). It drops a colour too close to one already picked. If it finds fewer than 3, add the rest by hand: a lighter or deeper shade of the main colour, 0.12 or more apart in OKLab from every other colour (the distance `palette.py` uses), for example 0.15 apart in OKLCH lightness.
 2. Give each image its own seed, such as the file or composition id. The same seed always draws the same image.
 3. Mark every text block as a `quiet` box. The shader keeps the light out, with a soft edge. Text on a bright field is the most common failure.
 4. Check the text. Render the ground alone, measure the brightest spot behind each text block, and check contrast there. Large text needs 3:1. Use an off-white ink such as `#f4f3f1`, and the same colour at 56% for a softer note.
@@ -77,28 +77,7 @@ const stop = animate(canvas, draw); // a live page (see below)
 
 ## CSS fallback
 
-`mountGrain` throws when WebGL is missing. Catch it and use this. It has grain and fields, but smooth edges, not sand, and no motion. Set `--c0`, `--c1`, `--c2` to the three colours.
-
-```css
-.grain-fallback {
-  position: relative;
-  isolation: isolate;
-  background:
-    radial-gradient(70% 55% at 100% 0%, var(--c0), transparent),
-    radial-gradient(45% 35% at 95% 45%, var(--c1), transparent),
-    radial-gradient(65% 45% at 45% 105%, var(--c2), transparent), #050505;
-}
-.grain-fallback::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  mix-blend-mode: screen;
-  /* feTurbulence noise, turned into sparse white specks by feColorMatrix */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-```
+`mountGrain` throws when WebGL is missing. Catch it, and copy `fallback.css` from this folder instead. It has grain and fields, but smooth edges, not sand, and no motion. Give the element the class `grain-fallback` and set `--c0`, `--c1`, `--c2` to the three colours.
 
 Move the gradient centres to suit the layout. Keep the middle and the text dark.
 

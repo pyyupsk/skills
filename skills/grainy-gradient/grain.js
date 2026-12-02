@@ -1,12 +1,4 @@
-// Grainy gradient background: a near-black ground, 2 or 3 soft fields of colour, edges dithered into sand,
-// white grain over everything, drifting so slowly it looks almost still. Plain WebGL 1, no dependencies.
-//
-//   import { mountGrain } from './grain.js';
-//   const draw = mountGrain(canvas, { colors: ['#3c8fd3', '#e0b07a', '#1d5f8a'], seed: 'cover-1' });
-//   draw(0.3);                                   // a still: any phase 0..1
-//   draw(frame / loopFrames, frame);             // a loop: phase 0..1 meets itself, frame steps the grain
-//   const stop = animate(canvas, draw);          // live page: 6 s loop, still under reduced motion, paused off screen
-//   draw.destroy();                              // free the WebGL context on unmount
+// Grainy gradient background in plain WebGL 1. Usage is in SKILL.md.
 //
 // Options:
 //   colors  2 or 3 hex colours. The first field is the largest and brightest.
@@ -15,8 +7,6 @@
 //   dpr     device pixel ratio of the canvas. Grain stays the same size at any render scale. Default window.devicePixelRatio.
 //   drift   how far each field moves over one loop, in fractions of the frame. Default 0.004: almost still.
 //   grain   strength of the white grain. Default 1. The grain also dithers away 8-bit banding, so keep it at 0.5 or more.
-//
-// Resize: set canvas.width / height, then draw. The shader picks up the new size on the next draw.
 
 const FRAG = `
 precision highp float;
@@ -87,9 +77,12 @@ export function mountGrain(
   const gl = canvas.getContext('webgl', { preserveDrawingBuffer: true });
 
   if (!gl) {
-    throw new Error(
+    const error = new Error(
       'grainy-gradient: WebGL is not available (headless Chrome needs a GL backend such as SwiftShader or swangle). Use the CSS fallback',
     );
+
+    error.name = 'NoWebGL';
+    throw error;
   }
 
   const sh = (kind, src) => {
@@ -153,19 +146,21 @@ export function mountGrain(
   return draw;
 }
 
-// Play a mounted draw as a live loop. Draws one still under prefers-reduced-motion, pauses while the canvas is off
-// screen (requestAnimationFrame already pauses in a hidden tab), and keys frames to the clock, not to the refresh rate.
-export function animate(canvas, draw, { seconds = 6, fps = 60, still = 0.3 } = {}) {
+const LOOP_SECONDS = 6;
+const FPS = 60;
+
+// requestAnimationFrame already pauses in a hidden tab, so only off screen needs the observer.
+export function animate(canvas, draw) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    draw(still);
+    draw(0.3);
 
     return () => {};
   }
 
-  const loop = seconds * fps;
+  const loop = LOOP_SECONDS * FPS;
   let raf = 0;
   const tick = (now) => {
-    const f = Math.floor((now / 1000) * fps);
+    const f = Math.floor((now / 1000) * FPS);
     draw((f % loop) / loop, f);
     raf = requestAnimationFrame(tick);
   };

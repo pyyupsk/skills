@@ -1,16 +1,4 @@
-// Motion curves: every easings.net curve as a function and as CSS cubic-bezier, plus `cruise`
-// (slow start, steady middle, slow end), which no cubic-bezier can draw, and `spring` (real spring physics).
-// Each function maps progress 0..1 to position 0..1 (back curves and bouncy springs overshoot on purpose).
-// No dependencies. Works in Node and in the browser.
-//
-//   import { ease, bezier, cssEase, cruise, spring, toCssLinear, speedBars } from './curves.js';
-//   ease.easeOutQuart(0.5)             // 0.9375
-//   cssEase('easeOutQuart')            // 'cubic-bezier(0.25, 1, 0.5, 1)'
-//   toCssLinear(cruise(0.25))          // 'linear(0, 0.0013, ...)' for CSS, Web Animations or Tailwind
-//   speedBars(cruise(0.25))            // '▂▅███████▅▂' to show the feel in a question
-//   const s = spring({ duration: 0.5, bounce: 0.2 })  // or { stiffness, damping, mass }
-//   s.duration, s.stiffness, s.damping // seconds to settle, and the physics to pass to a spring library
-//   node curves.js                     // prints the bars of every curve, and runs the self-check
+// Easing curves, cruise and springs, no dependencies. Usage is in SKILL.md. `node curves.js` runs the self-check.
 
 const { sin, cos, PI, sqrt } = Math;
 const c1 = 1.70158;
@@ -111,15 +99,19 @@ export const cruise = (ramp = 0.25) => {
 // Give physics { stiffness, damping, mass } (defaults 100, 10, 1, the same as Remotion and Motion),
 // or { stiffness, dampingRatio } (Material 3 and Jetpack Compose tokens),
 // or { duration, bounce } (SwiftUI Spring(duration:bounce:): duration in seconds, bounce 0 = no overshoot, up to 1).
+// The forms mix: duration sets the stiffness, then bounce, dampingRatio or damping sets the damping, in that order of precedence.
 // `velocity` is the start speed in distances per second.
 // The result maps progress 0..1 over `.duration`, the time until it stays within 0.1% of the end.
 // SwiftUI: bounce 0 is critical damping, above 0 underdamped, below 0 overdamped.
 const dampingFromBounce = (bounce) => (bounce < 0 ? 1 / (1 + bounce) : 1 - bounce);
 
 export const spring = (options = {}) => {
-  const { mass = 1, duration, bounce = 0, velocity = 0 } = options;
+  const { mass = 1, duration, bounce, velocity = 0 } = options;
   const stiffness = duration ? ((2 * PI) / duration) ** 2 * mass : (options.stiffness ?? 100);
-  const ratio = duration ? dampingFromBounce(bounce) : options.dampingRatio;
+  const ratio =
+    bounce === undefined
+      ? (options.dampingRatio ?? (duration ? 1 : undefined))
+      : dampingFromBounce(bounce);
   const damping =
     options.damping ?? (ratio === undefined ? 10 : ratio * 2 * sqrt(stiffness * mass));
   const w = sqrt(stiffness / mass);
@@ -155,12 +147,11 @@ export const spring = (options = {}) => {
   return Object.assign(f, { duration: settle, stiffness, damping, mass });
 };
 
-// Any curve as CSS linear(): works in CSS transitions, animations, the Web Animations API and Tailwind ease-[...].
-// Use about 60 steps for a bouncy spring.
+// A bouncy spring needs about 60 steps, or the bounce looks flat.
 export const toCssLinear = (f, steps = 24) =>
   `linear(${Array.from({ length: steps + 1 }, (_, i) => +f(i / steps).toFixed(4)).join(', ')})`;
 
-// Speed over time as bars, so a person can see the feel: tall is fast
+// tall bar = fast
 export const speedBars = (f, n = 11) => {
   const v = Array.from({ length: n }, (_, i) => Math.abs(f((i + 1) / n) - f(i / n)));
   const max = Math.max(...v);
@@ -168,66 +159,76 @@ export const speedBars = (f, n = 11) => {
   return v.map((s) => '▁▂▃▄▅▆▇█'[Math.min(7, Math.round((s / max) * 7))]).join('');
 };
 
-// self-check: every curve starts at 0 and ends at 1; all but the back curves never go backward
-for (const [name, f] of Object.entries({ ...ease, cruise: cruise() })) {
-  if (Math.abs(f(0)) > 1e-9 || Math.abs(f(1) - 1) > 1e-9) {
-    throw new Error(`${name} does not run 0 to 1`);
-  }
-
-  for (let i = 1; i <= 100 && !name.includes('Back'); i++) {
-    if (f(i / 100) < f((i - 1) / 100) - 1e-9) {
-      throw new Error(`${name} goes backward`);
-    }
-  }
-
-  if (name !== 'cruise' && !BEZIER[name]) {
-    throw new Error(`${name} has no cubic-bezier`);
-  }
-}
-
 const near = (a, b, tol, what) => {
   if (Math.abs(a - b) > tol) {
     throw new Error(`spring ${what}: ${a} is not ${b}`);
   }
 };
 
-// self-check of spring: ends at rest, overshoot matches the exact formula, the SwiftUI mapping, no overshoot at bounce 0
-{
-  for (const cfg of [
-    {},
-    { damping: 20 },
-    { damping: 30 },
-    { duration: 0.4, bounce: 0.3 },
-    { stiffness: 700, dampingRatio: 0.9 },
-    { velocity: 5 },
-  ]) {
-    const f = spring(cfg);
+// Runs with `node curves.js`, not on import, so a page that imports a curve pays nothing.
+function selfCheck() {
+  for (const [name, f] of Object.entries({ ...ease, cruise: cruise() })) {
+    if (Math.abs(f(0)) > 1e-9 || Math.abs(f(1) - 1) > 1e-9) {
+      throw new Error(`${name} does not run 0 to 1`);
+    }
 
-    near(f(0), 0, 1e-9, 'start');
-    near(f(0.999), 1, 0.0011, 'end');
+    for (let i = 1; i <= 100 && !name.includes('Back'); i++) {
+      if (f(i / 100) < f((i - 1) / 100) - 1e-9) {
+        throw new Error(`${name} goes backward`);
+      }
+    }
+
+    if (name !== 'cruise' && !BEZIER[name]) {
+      throw new Error(`${name} has no cubic-bezier`);
+    }
   }
 
-  const s = spring(); // z = 0.5, so the first peak overshoots by exp(-pi z / sqrt(1 - z^2))
-  let peak = 0;
+  {
+    for (const cfg of [
+      {},
+      { damping: 20 },
+      { damping: 30 },
+      { duration: 0.4, bounce: 0.3 },
+      { stiffness: 700, dampingRatio: 0.9 },
+      { velocity: 5 },
+    ]) {
+      const f = spring(cfg);
 
-  for (let i = 0; i <= 2000; i++) {
-    peak = Math.max(peak, s(i / 2000));
-  }
+      near(f(0), 0, 1e-9, 'start');
+      near(f(0.999), 1, 0.0011, 'end');
+    }
 
-  near(peak - 1, Math.exp((-PI * 0.5) / sqrt(0.75)), 1e-3, 'overshoot');
-  const a = spring({ duration: 0.5, bounce: 0 });
-  near(a.stiffness, (4 * PI) ** 2, 1e-9, 'stiffness from duration');
-  near(a.damping, 2 * sqrt(a.stiffness), 1e-9, 'damping from bounce');
+    const s = spring(); // z = 0.5, so the first peak overshoots by exp(-pi z / sqrt(1 - z^2))
+    let peak = 0;
 
-  for (let i = 1; i <= 100; i++) {
-    if (a(i / 100) < a((i - 1) / 100) - 1e-9 || a(i / 100) > 1) {
-      throw new Error('spring with bounce 0 overshoots');
+    for (let i = 0; i <= 2000; i++) {
+      peak = Math.max(peak, s(i / 2000));
+    }
+
+    near(peak - 1, Math.exp((-PI * 0.5) / sqrt(0.75)), 1e-3, 'overshoot');
+    const a = spring({ duration: 0.5, bounce: 0 });
+    near(a.stiffness, 157.9137, 1e-4, 'stiffness of a 0.5 s spring');
+    near(a.damping, 25.1327, 1e-4, 'critical damping of a 0.5 s spring');
+    near(spring({ bounce: 0.2 }).damping, 16, 1e-9, 'bounce without duration');
+    near(
+      spring({ duration: 0.5, dampingRatio: 0.5 }).damping,
+      12.5664,
+      1e-4,
+      'dampingRatio with duration',
+    );
+
+    for (let i = 1; i <= 100; i++) {
+      if (a(i / 100) < a((i - 1) / 100) - 1e-9 || a(i / 100) > 1) {
+        throw new Error('spring with bounce 0 overshoots');
+      }
     }
   }
 }
 
 // shortcut: import.meta.main needs Node 22.18+ or 24.2+; older Node falls back to the path check, which misses symlinks
 if (import.meta.main ?? import.meta.url === `file://${globalThis.process?.argv[1]}`) {
+  selfCheck();
+
   const springs = [
     ['spring()', spring()],
     ['spring(0.5s, b0.2)', spring({ duration: 0.5, bounce: 0.2 })],

@@ -6,6 +6,11 @@ type Spec = { tasks: string[]; sessions: Session[] };
 
 const Z = 1.96;
 
+// MeasuringU averages: task completion 78%, SEQ 5.5 (measuringu.com/seq10), SUS 68 (measuringu.com/sus).
+const BENCHMARK = { success: 0.78, seq: 5.5, sus: 68 };
+const ALPHA = 0.05;
+const SMALL_SAMPLE = 5;
+
 // Adjusted Wald 95% interval, the one MeasuringU and NN/g use for small samples.
 export function adjustedWald(x: number, n: number): [number, number] {
   const nAdj = n + Z * Z;
@@ -15,7 +20,7 @@ export function adjustedWald(x: number, n: number): [number, number] {
   return [Math.max(0, p - half), Math.min(1, p + half)];
 }
 
-// Odd items score r - 1, even items 5 - r, sum times 2.5.
+// Brooke 1996: odd items score r - 1, even items 5 - r, sum times 2.5.
 export function sus(r: number[]): number {
   if (r.length !== 10 || r.some((v) => !Number.isInteger(v) || v < 1 || v > 5)) {
     throw new Error(`SUS needs 10 answers from 1 to 5, got ${JSON.stringify(r)}`);
@@ -68,8 +73,8 @@ export function t95(df: number): number {
   if (d <= 30) {
     return T95[d - 1] ?? Infinity;
   }
-  // Cornish-Fisher expansion, accurate to 3 decimals above df 30.
 
+  // Cornish-Fisher expansion, accurate to 3 decimals above df 30.
   return Z + (Z ** 3 + Z) / (4 * d) + (5 * Z ** 5 + 16 * Z ** 3 + 3 * Z) / (96 * d * d);
 }
 
@@ -80,7 +85,6 @@ const variance = (xs: number[]) => {
   return xs.reduce((a, v) => a + (v - m) ** 2, 0) / (xs.length - 1);
 };
 
-// Mean with a 95% t interval. Needs 2 or more values for an interval.
 export function meanCI(xs: number[]): { mean: number; lo: number; hi: number } {
   const m = mean(xs);
 
@@ -123,7 +127,7 @@ const logFact = (n: number) => {
   return s;
 };
 
-// Two-sided Fisher exact test for x1/n1 vs x2/n2.
+// Two-sided.
 export function fisher(x1: number, n1: number, x2: number, n2: number): number {
   const k = x1 + x2;
   const n = n1 + n2;
@@ -185,9 +189,14 @@ export function compareRates(
 export function diffCI(a: number[], b: number[]): [number, number] {
   const va = variance(a) / a.length;
   const vb = variance(b) / b.length;
+  const d = mean(a) - mean(b);
+
+  if (va + vb === 0) {
+    return [d, d];
+  }
+
   const df = (va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1));
   const half = t95(df) * Math.sqrt(va + vb);
-  const d = mean(a) - mean(b);
 
   return [d - half, d + half];
 }
@@ -198,7 +207,7 @@ const pct = (v: number) => `${Math.round(v * 100).toString()}%`;
 const ci = (lo: number, hi: number, f: (v: number) => string) =>
   Number.isNaN(lo) ? '' : `, 95% CI ${f(lo)}-${f(hi)}`;
 
-type Row = Result & { user: string; group: string };
+type Row = Result & { user: string; group?: string };
 
 function taskReport(name: string, t: number, rows: Row[]): string[] {
   const out: string[] = [];
@@ -206,7 +215,7 @@ function taskReport(name: string, t: number, rows: Row[]): string[] {
   const [lo, hi] = adjustedWald(ok.length, rows.length);
   out.push(`Task ${(t + 1).toString()}: ${name}`);
   out.push(
-    `  success ${ok.length.toString()}/${rows.length.toString()} (${pct(rows.length ? ok.length / rows.length : 0)}), 95% CI ${pct(lo)}-${pct(hi)} (benchmark 78%)`,
+    `  success ${ok.length.toString()}/${rows.length.toString()} (${pct(rows.length ? ok.length / rows.length : 0)}), 95% CI ${pct(lo)}-${pct(hi)} (benchmark ${pct(BENCHMARK.success)})`,
   );
   const times = ok.flatMap((r) => (r.seconds === undefined ? [] : [r.seconds]));
 
@@ -222,7 +231,7 @@ function taskReport(name: string, t: number, rows: Row[]): string[] {
   if (seqs.length) {
     const m = meanCI(seqs);
     out.push(
-      `  SEQ mean ${m.mean.toFixed(1)}${ci(Math.max(1, m.lo), Math.min(7, m.hi), (v) => v.toFixed(1))} (benchmark about 5.5)`,
+      `  SEQ mean ${m.mean.toFixed(1)}${ci(Math.max(1, m.lo), Math.min(7, m.hi), (v) => v.toFixed(1))} (benchmark about ${BENCHMARK.seq.toString()})`,
     );
   }
 
@@ -243,32 +252,77 @@ function taskReport(name: string, t: number, rows: Row[]): string[] {
   return out;
 }
 
+function compareTask(rows: Row[], [ga, gb]: [string, string]): string[] {
+  const a = rows.filter((r) => r.group === ga);
+  const b = rows.filter((r) => r.group === gb);
+
+  if (!a.length || !b.length) {
+    return [];
+  }
+
+  const xa = a.filter((r) => r.success).length;
+  const xb = b.filter((r) => r.success).length;
+  const { p, test } = compareRates(xa, a.length, xb, b.length);
+
+  return [
+    `  ${ga} ${xa.toString()}/${a.length.toString()} vs ${gb} ${xb.toString()}/${b.length.toString()}: p=${p.toFixed(3)} (${test})${p < ALPHA ? '' : ', no reliable difference'}`,
+  ];
+}
+
+// Throws with every problem at once, so the user can fix the file in one pass.
+export function checkSpec(spec: Spec): Spec {
+  const errors: string[] = [];
+  const grouped = spec.sessions.filter((s) => s.group !== undefined).length;
+
+  if (grouped && grouped !== spec.sessions.length) {
+    errors.push('give every session a group, or none');
+  }
+
+  for (const s of spec.sessions) {
+    for (const r of s.results) {
+      const at = `${s.user}, task ${String(r.task)}`;
+
+      if (!Number.isInteger(r.task) || r.task < 0 || r.task >= spec.tasks.length) {
+        errors.push(`${at}: task does not exist`);
+      }
+
+      if (typeof r.success !== 'boolean') {
+        errors.push(`${at}: success must be true or false`);
+      }
+
+      if (r.seq !== undefined && !(Number.isInteger(r.seq) && r.seq >= 1 && r.seq <= 7)) {
+        errors.push(`${at}: seq must be a whole number from 1 to 7`);
+      }
+
+      if (r.seconds !== undefined && !(r.seconds > 0)) {
+        errors.push(`${at}: seconds must be above 0`);
+      }
+    }
+  }
+
+  if (errors.length) {
+    throw new Error(errors.join('\n'));
+  }
+
+  return spec;
+}
+
 export function report(spec: Spec): string {
   const rows: Row[] = spec.sessions.flatMap((s) =>
-    s.results.map((r) => ({ ...r, user: s.user, group: s.group ?? '' })),
+    s.results.map((r) => ({ ...r, user: s.user, group: s.group })),
   );
-  const groups = [...new Set(spec.sessions.map((s) => s.group ?? ''))];
+  const groups = [
+    ...new Set(spec.sessions.flatMap((s) => (s.group === undefined ? [] : [s.group]))),
+  ];
+  const [ga, gb] = groups;
+  const pair: [string, string] | undefined =
+    groups.length === 2 && ga !== undefined && gb !== undefined ? [ga, gb] : undefined;
   const out: string[] = [];
+
   spec.tasks.forEach((name, t) => {
     const taskRows = rows.filter((r) => r.task === t);
-    out.push(...taskReport(name, t, taskRows));
 
-    if (groups.length !== 2) {
-      return;
-    }
-
-    const [a, b] = groups.map((g) => taskRows.filter((r) => r.group === g));
-
-    if (!a?.length || !b?.length) {
-      return;
-    }
-
-    const xa = a.filter((r) => r.success).length;
-    const xb = b.filter((r) => r.success).length;
-    const { p, test } = compareRates(xa, a.length, xb, b.length);
-    out.push(
-      `  ${groups[0] ?? ''} ${xa.toString()}/${a.length.toString()} vs ${groups[1] ?? ''} ${xb.toString()}/${b.length.toString()}: p=${p.toFixed(3)} (${test})${p < 0.05 ? '' : ', no reliable difference'}`,
-    );
+    out.push(...taskReport(name, t, taskRows), ...(pair ? compareTask(taskRows, pair) : []));
   });
 
   const scores = susOf(spec.sessions);
@@ -276,26 +330,37 @@ export function report(spec: Spec): string {
   if (scores.length) {
     const m = meanCI(scores);
     out.push(
-      `SUS mean ${m.mean.toFixed(1)} grade ${susGrade(m.mean)}${ci(Math.max(0, m.lo), Math.min(100, m.hi), (v) => v.toFixed(1))} from ${scores.length.toString()} users, ${m.mean >= 68 ? 'above' : 'below'} the average of 68 (a score, not a percent)`,
+      `SUS mean ${m.mean.toFixed(1)} grade ${susGrade(m.mean)}${ci(Math.max(0, m.lo), Math.min(100, m.hi), (v) => v.toFixed(1))} from ${scores.length.toString()} users, ${m.mean >= BENCHMARK.sus ? 'above' : 'below'} the average of ${BENCHMARK.sus.toString()} (a score, not a percent)`,
     );
   }
 
-  if (groups.length === 2) {
-    const [a, b] = groups.map((g) => susOf(spec.sessions.filter((s) => (s.group ?? '') === g)));
+  if (pair) {
+    const [a, b] = pair.map((g) => susOf(spec.sessions.filter((s) => s.group === g)));
 
     if (a && b && a.length >= 2 && b.length >= 2) {
       const [lo, hi] = diffCI(a, b);
       const real = lo > 0 || hi < 0;
+
       out.push(
-        `SUS ${groups[0] ?? ''} ${mean(a).toFixed(1)} vs ${groups[1] ?? ''} ${mean(b).toFixed(1)}: difference 95% CI ${lo.toFixed(1)} to ${hi.toFixed(1)}${real ? '' : ', includes 0, no reliable difference'}`,
+        `SUS ${pair[0]} ${mean(a).toFixed(1)} vs ${pair[1]} ${mean(b).toFixed(1)}: difference 95% CI ${lo.toFixed(1)} to ${hi.toFixed(1)}${real ? '' : ', includes 0, no reliable difference'}`,
       );
     }
   }
 
-  if (spec.sessions.length < 5 && groups.length === 1) {
-    out.push(
-      `Note: ${spec.sessions.length.toString()} users. Treat numbers as signals, not proof.`,
-    );
+  if (groups.length > 2) {
+    out.push(`Note: ${groups.length.toString()} groups. Comparisons need exactly 2.`);
+  }
+
+  const sizes = groups.length
+    ? groups.map(
+        (g) => [` in group ${g}`, spec.sessions.filter((s) => s.group === g).length] as const,
+      )
+    : [['', spec.sessions.length] as const];
+
+  for (const [where, n] of sizes) {
+    if (n < SMALL_SAMPLE) {
+      out.push(`Note: ${n.toString()} users${where}. Treat numbers as signals, not proof.`);
+    }
   }
 
   return out.join('\n');
@@ -309,16 +374,10 @@ if (import.meta.main) {
     process.exit(1);
   }
 
-  const spec = JSON.parse(readFileSync(path, 'utf8')) as Spec;
-
-  for (const s of spec.sessions) {
-    for (const r of s.results) {
-      if (!spec.tasks[r.task]) {
-        console.error(`${s.user}: task ${r.task.toString()} does not exist`);
-        process.exit(1);
-      }
-    }
+  try {
+    console.log(report(checkSpec(JSON.parse(readFileSync(path, 'utf8')) as Spec)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
   }
-
-  console.log(report(spec));
 }

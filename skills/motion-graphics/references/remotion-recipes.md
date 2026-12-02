@@ -168,7 +168,7 @@ import { TransitionSeries, linearTiming, springTiming } from '@remotion/transiti
 import { slide } from '@remotion/transitions/slide';
 import { wipe } from '@remotion/transitions/wipe';
 
-import { transition } from '../motion/tokens';
+import { spring, transition } from '../motion/tokens';
 
 <TransitionSeries>
   <TransitionSeries.Sequence durationInFrames={90}>
@@ -176,7 +176,7 @@ import { transition } from '../motion/tokens';
   </TransitionSeries.Sequence>
   <TransitionSeries.Transition
     presentation={slide({ direction: 'from-right' })}
-    timing={springTiming({ config: { damping: 200 }, durationInFrames: transition.quick })}
+    timing={springTiming({ config: spring.soft, durationInFrames: transition.quick })}
   />
   <TransitionSeries.Sequence durationInFrames={120}>
     <Proof />

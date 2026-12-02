@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "format": "oxlint . && oxfmt .",
+    "format": "oxlint --fix . && oxfmt .",
     "format:check": "oxfmt --check .",
     "lint": "oxlint .",
     "test": "node --test && node skills/motion-curves/curves.js",

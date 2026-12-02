@@ -28,7 +28,7 @@ Ask the user which motion they want if they did not say. Then pick the mode:
 | `steps` | Your own list: `hold:1.4,scroll:600:1.6,hold:1,scroll:0:1.6` | Anything else: several stops, a pause mid-page |
 
 - `--to` and a `scroll:` step take pixels (`600`) or a fraction of the page height (`0.4`). A target past the bottom stops at the bottom. The default `--to` is one screen down.
-- `--seconds` sets the length of `loop`, `to` and `still` (default 6). Short clips shrink the holds to fit. `down` takes its length from `--speed`.
+- `--seconds` sets the length of `loop`, `to` and `still` (default 6). `--hold` sets each pause (default 1.2 s), and short clips shrink the holds to fit. `down` takes its length from `--speed` (default 400 px/s).
 
 ## Pick the speed curve
 
@@ -68,7 +68,7 @@ A GIF stores each frame delay in hundredths of a second, and browsers play a del
 
 ## Get the page ready
 
-The page loads on real time first (about 8 s), then the clock pauses and recording starts. These options act in that window, in this order:
+The page loads on real time first (a few seconds), then the clock pauses and recording starts. These options act in that window, in this order:
 
 - `--wait-for "selector"`: wait until this element exists (an app that renders after a fetch).
 - `--hide "selector"`: hide it with `display:none` (a chat bubble, a sticky promo bar). Repeat for more.
@@ -81,7 +81,7 @@ Images with `loading="lazy"` always switch to eager loading, and the script wait
 ## Problems and fixes
 
 - **A cookie banner covers the page.** Click its accept button with `--click`. Hiding it with `--hide` also works, but some banners lock the page scroll until you accept.
-- **The site changes on a timer (a hero slideshow), so the scroll back shows a different picture.** Add `--boomerang 3`. It keeps the first 3 s and plays them backward.
+- **The site changes on a timer (a hero slideshow), so the scroll back shows a different picture.** Add `--boomerang 3`. It records only the first 3 s and plays them backward, so the clip ends where it started.
 - **A `<video>` records black or frozen.** Virtual time freezes video playback. Add `--poster frame.jpg` with a still of that video.
 - **"the page does not scroll".** The site scrolls inside an element, not the window (common in web apps and full-page sliders). Find the element that has `overflow: auto` and pass it with `--scroller "main"`.
 - **Images pop in during the scroll.** Add `--preload`.

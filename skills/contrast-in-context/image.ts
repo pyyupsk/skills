@@ -1,43 +1,26 @@
 import { execFileSync } from 'node:child_process';
 
-import { fade, fmt, over, parseAlpha, ratio, roles, type RGB } from './contrast.ts';
+import {
+  exitWith,
+  fade,
+  fmt,
+  needsNeighbors,
+  over,
+  parseAlpha,
+  ratio,
+  roles,
+  type RGB,
+} from './contrast.ts';
 
-// Roles that need neighbors cannot be measured on an image.
-const imageRoles = Object.entries(roles)
-  .filter(([, r]) => !r.apart && !r.louder)
-  .map(([name]) => name);
+const imageRoles = Object.keys(roles).filter((r) => !needsNeighbors(r));
 const defaults = { role: 'large-text', percentile: '95' };
 const usage = `usage: node image.ts <ground> --text name=color[@alpha] [--text ...] --box x0,y0,x1,y1 [--box ...]
   [--mask mask.png] [--role ${imageRoles.join('|')} (${defaults.role})] [--percentile ${defaults.percentile}] [--at seconds]`;
 
-const args = process.argv.slice(2);
-const ground = args[0];
-
-if (!ground || ground.startsWith('--')) {
-  console.log(usage);
-  process.exit(2);
-}
-
-const all = (flag: string) =>
-  args.flatMap((a, i) => {
-    const value = args[i + 1];
-
-    return a === flag && value ? [value] : [];
-  });
-const one = (flag: string, fallback: string) => all(flag)[0] ?? fallback;
-
-const role = one('--role', defaults.role);
-const need = roles[role]?.min;
-
-if (need === undefined || !imageRoles.includes(role)) {
-  throw new Error(`--role must be one of ${imageRoles.join(', ')}`);
-}
-
-const percentile = Number(one('--percentile', defaults.percentile)) / 100;
-const seek = all('--at')[0];
+type Image = { w: number; h: number; px: Buffer };
 
 // PAM output carries its own width, height and alpha, so no ffprobe and no rotation mismatch.
-function read(file: string, at?: string) {
+function read(file: string, at?: string): Image {
   const out = execFileSync(
     'ffmpeg',
     [
@@ -70,25 +53,11 @@ function read(file: string, at?: string) {
   return { w, h, px: out.subarray(end) };
 }
 
-const img = read(ground, seek);
-
-if (img.px.some((v, i) => i % 4 === 3 && v < 255)) {
-  throw new Error('ground has transparent pixels. Render it on its real page background, opaque.');
-}
-
-const pixel = (i: number): RGB => {
-  const [r = 0, g = 0, b = 0] = img.px.subarray(i * 4, i * 4 + 3);
-
-  return [r / 255, g / 255, b / 255];
-};
-
-const regions: { name: string; idx: number[] }[] = [];
-
-for (const [n, b] of all('--box').entries()) {
-  const box = b.split(',').map(Number);
+export function boxRegion(img: Image, spec: string, n: number) {
+  const box = spec.split(',').map(Number);
 
   if (box.length !== 4 || box.some(Number.isNaN)) {
-    throw new Error(`--box ${b}: give x0,y0,x1,y1`);
+    throw new Error(`--box ${spec}: give x0,y0,x1,y1`);
   }
 
   const fraction = box.every((v) => v <= 1);
@@ -103,13 +72,11 @@ for (const [n, b] of all('--box').entries()) {
     }
   }
 
-  regions.push({ name: `box ${n + 1} (${b})`, idx });
+  return { name: `box ${n + 1} (${spec})`, idx };
 }
 
-const maskFile = all('--mask')[0];
-
-if (maskFile) {
-  const m = read(maskFile);
+function maskRegion(img: Image, file: string) {
+  const m = read(file);
 
   if (m.w !== img.w || m.h !== img.h) {
     throw new Error(`mask is ${m.w}x${m.h}, ground is ${img.w}x${img.h}`);
@@ -125,22 +92,19 @@ if (maskFile) {
     }
   }
 
-  regions.push({ name: 'mask', idx });
+  return { name: 'mask', idx };
 }
 
-if (!regions.length) {
-  throw new Error('give at least one --box or a --mask');
-}
+export function parseText(arg: string) {
+  const [name = '', value = ''] = arg.includes('=') ? arg.split('=') : [arg, arg];
+  const [color = '', alpha = '1'] = value.split('@');
+  const a = Number(alpha);
 
-const texts = all('--text').map((t) => {
-  const [name = '', value = ''] = t.includes('=') ? t.split('=') : [t, t];
-  const [color = '', alpha] = value.split('@');
+  if (!(a >= 0 && a <= 1)) {
+    throw new Error(`--text ${arg}: alpha must be between 0 and 1`);
+  }
 
-  return { name, rgba: fade(parseAlpha(color), alpha ? Number(alpha) : 1) };
-});
-
-if (!texts.length) {
-  throw new Error('give at least one --text name=#rrggbb');
+  return { name, rgba: fade(parseAlpha(color), a) };
 }
 
 const hex = (c: RGB) =>
@@ -151,37 +115,102 @@ const hex = (c: RGB) =>
         .padStart(2, '0'),
     )
     .join('')}`;
-let failed = 0;
 
-for (const r of regions) {
-  console.log(`\n## ${r.name}: ${r.idx.length} px${seek ? ` at ${seek}s` : ''}`);
+function run(args: string[]) {
+  const all = (flag: string) =>
+    args.flatMap((a, i) => {
+      const value = args[i + 1];
 
-  for (const t of texts) {
-    const scored = r.idx
-      .map((i) => {
-        const s = pixel(i);
+      return a === flag && value ? [value] : [];
+    });
+  const one = (flag: string, fallback: string) => all(flag)[0] ?? fallback;
+  const role = one('--role', defaults.role);
+  const need = roles[role]?.min;
 
-        return { s, r: ratio(over(t.rgba, s), s) };
-      })
-      .toSorted((a, b) => a.r - b.r);
-    const worst = scored[Math.min(scored.length - 1, Math.floor(scored.length * (1 - percentile)))];
+  if (need === undefined || !imageRoles.includes(role)) {
+    throw new Error(`--role must be one of ${imageRoles.join(', ')}`);
+  }
 
-    if (!worst) {
-      throw new Error(`${r.name} has no pixels inside the image`);
-    }
+  const percentile = Number(one('--percentile', defaults.percentile));
 
-    const firstPass = scored.findIndex((p) => p.r >= need);
-    const share = firstPass < 0 ? 100 : (firstPass / scored.length) * 100;
-    const ok = worst.r >= need;
+  if (!(percentile > 0 && percentile <= 100)) {
+    throw new Error('--percentile must be above 0 and at most 100');
+  }
 
-    if (!ok) {
-      failed += 1;
-    }
+  const seek = all('--at')[0];
+  const img = read(args[0] ?? '', seek);
 
-    console.log(
-      `${ok ? 'pass' : 'FAIL'}  ${t.name.padEnd(12)} ${role} ${fmt(worst.r)} (need ${need}) on ${hex(worst.s)}, ${share.toFixed(1)}% of px below`,
+  if (img.px.some((v, i) => i % 4 === 3 && v < 255)) {
+    throw new Error(
+      'ground has transparent pixels. Render it on its real page background, opaque.',
     );
   }
+
+  const maskFile = all('--mask')[0];
+  const regions = [
+    ...all('--box').map((spec, n) => boxRegion(img, spec, n)),
+    ...(maskFile ? [maskRegion(img, maskFile)] : []),
+  ];
+
+  if (!regions.length) {
+    throw new Error('give at least one --box or a --mask');
+  }
+
+  const texts = all('--text').map(parseText);
+
+  if (!texts.length) {
+    throw new Error('give at least one --text name=#rrggbb');
+  }
+
+  const pixel = (i: number): RGB => {
+    const [r = 0, g = 0, b = 0] = img.px.subarray(i * 4, i * 4 + 3);
+
+    return [r / 255, g / 255, b / 255];
+  };
+  let failed = 0;
+
+  for (const r of regions) {
+    console.log(`\n## ${r.name}: ${r.idx.length} px${seek ? ` at ${seek}s` : ''}`);
+
+    for (const t of texts) {
+      const scored = r.idx
+        .map((i) => {
+          const s = pixel(i);
+
+          return { s, r: ratio(over(t.rgba, s), s) };
+        })
+        .toSorted((a, b) => a.r - b.r);
+      const worst =
+        scored[Math.min(scored.length - 1, Math.floor(scored.length * (1 - percentile / 100)))];
+
+      if (!worst) {
+        throw new Error(`${r.name} has no pixels inside the image`);
+      }
+
+      const firstPass = scored.findIndex((p) => p.r >= need);
+      const share = firstPass < 0 ? 100 : (firstPass / scored.length) * 100;
+      const ok = worst.r >= need;
+
+      if (!ok) {
+        failed += 1;
+      }
+
+      console.log(
+        `${ok ? 'pass' : 'FAIL'}  ${t.name.padEnd(12)} ${role} ${fmt(worst.r)} (need ${need}) on ${hex(worst.s)}, ${share.toFixed(1)}% of px below`,
+      );
+    }
+  }
+
+  return failed;
 }
 
-process.exit(failed > 0 ? 1 : 0);
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+
+  if (!args[0] || args[0].startsWith('--')) {
+    console.log(usage);
+    process.exit(2);
+  }
+
+  exitWith(() => run(args));
+}

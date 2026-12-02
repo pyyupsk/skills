@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Flags non-deterministic patterns that break frame-exact Remotion renders.
 // Usage: node lint_determinism.mjs [dir=src] ; exit 1 if findings.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 const root = process.argv[2] ?? 'src';
@@ -28,9 +28,9 @@ const rules = [
     msg: 'CSS transition: animate from frame instead',
   },
   {
-    re: /\banimate-(spin|ping|pulse|bounce)\b|\btransition(-\w+)?\b(?=[^"'`]*["'`])/,
-    msg: 'Tailwind animate-*/transition-*: not frame-deterministic',
-    tailwindOnly: true,
+    when: /className\s*=|class\s*=/,
+    re: /\b(animate-(spin|ping|pulse|bounce)|transition(-\w+)?|duration-\d+)\b/,
+    msg: 'Tailwind animate-*/transition-*/duration-*: not frame-deterministic',
   },
 ];
 
@@ -57,25 +57,12 @@ const walk = (dir) => {
     lines.forEach((line, i) => {
       if (/lint-ok/.test(line)) {
         return;
-      } // escape hatch: // lint-ok: reason
+      }
 
-      const code = line.replace(/\/\/.*$/, ''); // ignore line comments
+      const code = line.replace(/\/\/.*$/, '');
 
       for (const r of rules) {
-        if (r.tailwindOnly) {
-          if (!/className\s*=|class\s*=/.test(code)) {
-            continue;
-          }
-
-          if (!/\b(animate-(spin|ping|pulse|bounce)|transition(-\w+)?|duration-\d+)\b/.test(code)) {
-            continue;
-          }
-
-          findings.push(`${p}:${i + 1}  ${r.msg}`);
-          continue;
-        }
-
-        if (r.re.test(code)) {
+        if ((!r.when || r.when.test(code)) && r.re.test(code)) {
           findings.push(`${p}:${i + 1}  ${r.msg}`);
         }
       }
@@ -83,12 +70,12 @@ const walk = (dir) => {
   }
 };
 
-try {
-  walk(root);
-} catch (e) {
-  console.error(`cannot read ${root}: ${e.message}`);
+if (!existsSync(root) || !statSync(root).isDirectory()) {
+  console.error(`cannot read ${root}: not a folder`);
   process.exit(2);
 }
+
+walk(root);
 
 if (findings.length) {
   console.error(findings.join('\n'));

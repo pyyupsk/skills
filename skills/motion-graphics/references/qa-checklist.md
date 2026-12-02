@@ -20,7 +20,7 @@ npx tsc --noEmit                             # types
 npx remotion compositions                    # compositions register, durations sane
 ```
 
-Fix every lint finding or justify it in a comment (e.g. a CSS transition inside a non-rendered UI chrome).
+Fix every lint finding, or allow it with `// lint-ok: reason` on the same line (e.g. a CSS transition inside a non-rendered UI chrome).
 
 Layout check, before you look at any still. `assets/LayoutCheck.tsx` measures every visible `[data-check]` element in the browser and fails the render on overlap, overflow (content larger than its box) or a box outside the safe area (6% of the shorter side by default). For vertical video, pass the platform insets in px: `safe={{ top: 269, bottom: 672, left: 65, right: 65 }}` (`platform-specs.md` §2). It runs only when `REMOTION_LAYOUT_CHECK=1` is in an env file, so normal renders and Studio stay unchanged.
 

@@ -91,6 +91,8 @@ Then the SUS mean with a 95% t interval and its Sauro-Lewis grade (68 = C, the 5
 
 With exactly 2 groups (for example design `A` and `B`), it also compares them: success rates by N-1 two-proportion test (Fisher exact for tiny samples), SUS by a Welch interval for the difference. This is for different users per design. If the same users saw both designs, randomize the order and treat the numbers as signals only.
 
+It adds a note when a group (or the whole test, with no groups) has fewer than 5 users, and when there are more than 2 groups. Give every session a group, or none. When `results.json` has a wrong value, it lists every problem and exits 1.
+
 ## 5. Read the result
 
 - Fix by stuck notes first. A problem that 2 of 5 users hit is real, even if the rate looks fine.

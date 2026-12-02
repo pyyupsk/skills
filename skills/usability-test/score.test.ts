@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   adjustedWald,
+  checkSpec,
   compareRates,
   diffCI,
   fisher,
@@ -80,16 +81,15 @@ test('mean CI uses t', () => {
   const m = meanCI([50, 70, 90]);
 
   assert.equal(m.mean, 70);
-  close(m.hi - m.mean, (4.303 * 20) / Math.sqrt(3), 6);
+  close(m.hi - m.mean, 49.69, 2); // t(2) = 4.303, sd 20, n 3
   assert.ok(Number.isNaN(meanCI([60]).lo));
 });
 
 test('geometric mean of task times', () => {
   const g = geoMeanCI([10, 100]);
 
-  close(g.mean, Math.sqrt(1000), 6);
-  assert.ok(g.lo < g.mean);
-  assert.ok(g.hi > g.mean);
+  close(g.mean, 31.62, 2);
+  assert.ok(g.lo < g.mean && g.hi > g.mean);
 });
 
 test('N-1 two-proportion matches MeasuringU example (100/5000 vs 70/4800, p about .04)', () => {
@@ -107,10 +107,12 @@ test('Fisher exact for tiny samples', () => {
 });
 
 test('welch difference CI', () => {
+  // R: t.test(c(80, 85, 90), c(50, 55, 60)) gives 18.67 to 41.33
   const [lo, hi] = diffCI([80, 85, 90], [50, 55, 60]);
 
-  assert.ok(lo > 0);
-  close((lo + hi) / 2, 30, 6);
+  close(lo, 18.67, 2);
+  close(hi, 41.33, 2);
+  assert.deepEqual(diffCI([80, 80], [50, 50]), [30, 30]);
 });
 
 test('report compares two groups', () => {
@@ -128,8 +130,48 @@ test('report compares two groups', () => {
     ],
   });
 
-  assert.ok(text.includes('A 3/3 vs B 1/3'));
+  assert.ok(text.includes('A 3/3 vs B 1/3: p=0.114 (N-1 two-proportion), no reliable difference'));
   assert.ok(text.includes('geometric mean 30s'));
-  assert.ok(text.includes('SUS A '));
-  assert.match(text, /grade [A-F]/);
+  assert.ok(text.includes('SUS mean 62.5 grade D'));
+  assert.ok(text.includes('below the average of 68'));
+  assert.ok(text.includes('SUS A 91.7 vs B 33.3: difference 95% CI 25.6 to 91.0'));
+  assert.ok(text.includes('Note: 3 users in group B.'));
+});
+
+test('report notes more than 2 groups', () => {
+  const text = report({
+    tasks: ['Pay a bill'],
+    sessions: ['A', 'B', 'C'].map((group) => ({
+      user: `p${group}`,
+      group,
+      results: [{ task: 0, success: true }],
+    })),
+  });
+
+  assert.ok(text.includes('Note: 3 groups. Comparisons need exactly 2.'));
+  assert.ok(!text.includes(' vs '));
+});
+
+test('checkSpec lists every problem in the results file', () => {
+  const spec = {
+    tasks: ['Pay a bill'],
+    sessions: [
+      { user: 'p1', group: 'A', results: [{ task: 0, success: true, seq: 9 }] },
+      { user: 'p2', results: [{ task: 3, success: true, seconds: -1 }] },
+    ],
+  };
+
+  assert.throws(
+    () => checkSpec(spec),
+    (error: Error) =>
+      [
+        'give every session a group, or none',
+        'p1, task 0: seq must be a whole number from 1 to 7',
+        'p2, task 3: task does not exist',
+        'p2, task 3: seconds must be above 0',
+      ].every((line) => error.message.includes(line)),
+  );
+  assert.doesNotThrow(() =>
+    checkSpec({ tasks: [''], sessions: [{ user: 'p1', results: [{ task: 0, success: false }] }] }),
+  );
 });

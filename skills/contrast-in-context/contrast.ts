@@ -28,6 +28,8 @@ const encode = (x: number) => {
   return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
 };
 
+export const needsNeighbors = (role: string) => Boolean(roles[role]?.apart ?? roles[role]?.louder);
+
 function oklch(l: number, c: number, h: number): RGB {
   const a = c * Math.cos((h * Math.PI) / 180);
   const b = c * Math.sin((h * Math.PI) / 180);
@@ -42,13 +44,41 @@ function oklch(l: number, c: number, h: number): RGB {
   ];
 }
 
-// A missing channel is an omitted alpha, which CSS reads as 1.
-function num(s: string | undefined, scale = 1) {
+const FORMATS =
+  'Use oklch(l c h [/ a]), rgb(r g b [/ a]), rgba(r, g, b, a), #rgb, #rgba, #rrggbb or #rrggbbaa.';
+
+// CSS reads `none` as 0 and an omitted alpha as 1. A percentage is a share of `full` (oklch chroma: 100% = 0.4).
+function channel(s: string | undefined, scale = 1, full = 1) {
   if (s === undefined) {
     return 1;
   }
 
-  return s.endsWith('%') ? Number(s.slice(0, -1)) / 100 : Number(s) / scale;
+  if (s === 'none') {
+    return 0;
+  }
+
+  if (s.endsWith('%')) {
+    return (Number(s.slice(0, -1)) / 100) * full;
+  }
+
+  return Number(s.replace(/deg$/, '')) / scale;
+}
+
+function parseFunction(kind: string, inner: string): RGBA | undefined {
+  const [body = '', alpha] = inner.split('/');
+  const parts = body.trim().split(/[\s,]+/);
+  const a = channel(alpha?.trim() ?? (parts.length === 4 ? parts.pop() : undefined));
+  const [x, y, z] = parts;
+
+  if (parts.length !== 3) {
+    return undefined;
+  }
+
+  if (kind === 'oklch') {
+    return [...oklch(channel(x), channel(y, 1, 0.4), channel(z)), a];
+  }
+
+  return [channel(x, 255), channel(y, 255), channel(z, 255), a];
 }
 
 export function parseAlpha(value: string): RGBA {
@@ -56,16 +86,11 @@ export function parseAlpha(value: string): RGBA {
   const [, kind, inner = ''] = v.match(/^(oklch|rgba?)\(\s*([^)]+)\)$/) ?? [];
 
   if (kind) {
-    const [body = '', alpha] = inner.split('/');
-    const parts = body.trim().split(/[\s,]+/);
-    const a = num(alpha?.trim() ?? (parts.length === 4 ? parts.pop() : undefined));
-    const [x, y, z] = parts;
+    const rgba = parseFunction(kind, inner);
 
-    if (kind === 'oklch') {
-      return [...oklch(num(x), Number(y), Number(z === 'none' ? 0 : z)), a];
+    if (rgba?.every(Number.isFinite)) {
+      return rgba;
     }
-
-    return [num(x, 255), num(y, 255), num(z, 255), a];
   }
 
   let hex = v.replace(/^#/, '');
@@ -80,9 +105,7 @@ export function parseAlpha(value: string): RGBA {
     return [byte(0), byte(2), byte(4), byte(6)];
   }
 
-  throw new Error(
-    `Cannot read color "${value}". Use oklch(l c h [/ a]), rgb(r g b [/ a]) or #rgb / #rrggbb[aa].`,
-  );
+  throw new Error(`Cannot read color "${value}". ${FORMATS}`);
 }
 
 export const fade = ([r, g, b, a]: RGBA, alpha: number): RGBA => [r, g, b, a * alpha];
@@ -103,7 +126,7 @@ export const ratio = (a: RGB, b: RGB) => {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 };
 
-// WCAG does not round: 4.499 fails 4.5. Truncate so the printed number never looks like a pass.
+// WCAG does not round (4.499 fails 4.5), so truncate.
 export const fmt = (r: number) => (Math.floor(r * 100) / 100).toFixed(2);
 
 function resolver(tokens: Record<string, Color>, theme: string) {
@@ -117,7 +140,7 @@ function resolver(tokens: Record<string, Color>, theme: string) {
     try {
       return parseAlpha(value);
     } catch {
-      throw new Error(`"${name}" is not a token in theme "${theme}" and not a color.`);
+      throw new Error(`"${name}" is not a token in theme "${theme}", and not a color. ${FORMATS}`);
     }
   }
 
@@ -154,8 +177,17 @@ function resolver(tokens: Record<string, Color>, theme: string) {
   return { get, solid };
 }
 
-if (import.meta.main) {
-  const spec: Spec = JSON.parse(readFileSync(process.argv[2] ?? 'contrast.json', 'utf8'));
+// Exit 1 when a check fails, 2 when the input is wrong.
+export function exitWith(body: () => number): never {
+  try {
+    process.exit(body() > 0 ? 1 : 0);
+  } catch (error) {
+    console.error(`error: ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(2);
+  }
+}
+
+export function run(spec: Spec) {
   let failed = 0;
 
   for (const [theme, tokens] of Object.entries(spec.themes)) {
@@ -179,7 +211,7 @@ if (import.meta.main) {
       const notes: string[] = [];
       let ok = onSurface >= role.min;
 
-      if (role.apart && !neighbors.length) {
+      if (needsNeighbors(check.role) && !neighbors.length) {
         ok = false;
         notes.push(`role ${check.role} needs neighbors`);
       }
@@ -212,5 +244,9 @@ if (import.meta.main) {
     }
   }
 
-  process.exit(failed > 0 ? 1 : 0);
+  return failed;
+}
+
+if (import.meta.main) {
+  exitWith(() => run(JSON.parse(readFileSync(process.argv[2] ?? 'contrast.json', 'utf8')) as Spec));
 }

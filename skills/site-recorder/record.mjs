@@ -34,54 +34,34 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-// a Fail ends the run with a plain message, after the finally block closes the browser and removes the frames
+// a Fail prints a plain message instead of a stack
 class Fail extends Error {}
 
 const fail = (msg) => {
   throw new Fail(msg);
 };
+
 process.on('uncaughtException', (e) => {
   console.error(e instanceof Fail ? `error: ${e.message}` : e);
   process.exit(1);
 });
 
+// The header comment above is the usage text and the list of options.
+const usage = readFileSync(new URL(import.meta.url))
+  .toString()
+  .split('\n')
+  .filter((l) => l.startsWith('//'))
+  .map((l) => l.slice(3))
+  .join('\n');
+const KNOWN = new Set(usage.match(/--[a-z-]+/g).map((o) => o.slice(2)));
+const FLAGS = new Set(['preload']);
 const [url, out, ...rest] = process.argv.slice(2);
 
 if (!url || !out) {
-  console.log(
-    readFileSync(new URL(import.meta.url))
-      .toString()
-      .split('\n')
-      .filter((l) => l.startsWith('//'))
-      .map((l) => l.slice(3))
-      .join('\n'),
-  );
+  console.log(usage);
   process.exit(2);
 }
 
-const FLAGS = ['preload'];
-const KNOWN = new Set([
-  'mode',
-  'viewport',
-  'seconds',
-  'to',
-  'speed',
-  'hold',
-  'ease',
-  'ramp',
-  'fps',
-  'boomerang',
-  'poster',
-  'wait-for',
-  'click',
-  'hide',
-  'scroller',
-  'still',
-  'steps',
-  'width',
-  'crf',
-  ...FLAGS,
-]);
 const opt = {};
 
 for (let i = 0; i < rest.length; i++) {
@@ -91,7 +71,7 @@ for (let i = 0; i < rest.length; i++) {
     fail(`unknown option ${rest[i]}. Run with no arguments to list options.`);
   }
 
-  if (FLAGS.includes(k)) {
+  if (FLAGS.has(k)) {
     opt[k] = ['1'];
     continue;
   }
@@ -115,6 +95,8 @@ const num = (k, d) => {
 };
 
 const format = path.extname(out).slice(1).toLowerCase();
+const CRF = { mp4: 18, webm: 32 };
+const GIF_WIDTH = 800;
 
 if (!['mp4', 'webm', 'gif'].includes(format)) {
   fail(`output must end in .mp4, .webm or .gif, got ${out}`);
@@ -130,7 +112,6 @@ if (opt.poster && !existsSync(get('poster'))) {
   fail(`--poster file not found: ${get('poster')}`);
 }
 
-// Playwright from the current project if it has one, else a global install
 let chromium;
 
 try {
@@ -154,7 +135,7 @@ const vp =
   VIEWPORTS[vpArg] ?? (m && { w: +m[1], h: +m[2], s: m[3] ? +m[3] / (m[4] ? +m[4] : 1) : 1 });
 
 if (!vp) {
-  fail(`unknown --viewport ${vpArg}. Use desktop, wide, phone or WxH@scale`);
+  fail(`unknown --viewport ${vpArg}. Use ${Object.keys(VIEWPORTS).join(', ')} or WxH@scale`);
 }
 
 const FPS = num('fps', 60);
@@ -163,23 +144,9 @@ if (FPS < 1) {
   fail('--fps must be at least 1');
 }
 
-const seconds = num('seconds', 6);
-// a short clip shrinks its holds, so --seconds stays the real length
-const hold = Math.min(num('hold', 1.2), seconds / 5);
-const mode = get('mode', 'loop');
-
-if (!['loop', 'down', 'to', 'still', 'steps'].includes(mode)) {
-  fail(`unknown --mode ${mode}. Use loop, down, to, still or steps`);
-}
-// Cruise: speed rises smoothly over the first --ramp of the move, stays steady, and falls over the last --ramp.
-// The ramps follow a half sine of speed, so the move never jerks. Total distance is 1.
-
+// Cruise: speed rises as a half sine over the first --ramp, holds, and falls over the last --ramp.
 const ramp = Math.min(0.5, num('ramp', 0.25));
 const cruise = (t) => {
-  if (ramp === 0) {
-    return t;
-  }
-
   const v = 1 / (1 - ramp); // steady speed that covers the whole distance
   const up = (x) => v * (x / 2 - (ramp / (2 * Math.PI)) * Math.sin((Math.PI * x) / ramp));
 
@@ -217,7 +184,6 @@ const ease = EASES[get('ease', 'cruise')];
 if (!ease) {
   fail(`unknown --ease. Use one of: ${Object.keys(EASES).join(', ')}`);
 }
-// self-check: every curve starts at 0, ends at 1 and never goes backward
 
 for (const [name, f] of Object.entries(EASES)) {
   let prev = 0;
@@ -237,12 +203,15 @@ for (const [name, f] of Object.entries(EASES)) {
   }
 }
 
-let steps;
+// A boomerang plays frames 0..n-1, then n-2 down to 1, so the loop turns at both ends without showing a frame twice.
+const mirror = (n) => Array.from({ length: Math.max(0, n - 2) }, (_, i) => n - 2 - i);
 
-if (mode === 'steps') {
-  steps = get('steps', '')
-    .split(',')
-    .map((s) => s.split(':').map((v, i) => (i ? Number(v) : v)));
+if (mirror(4).join() !== '2,1' || mirror(2).length) {
+  throw new Error('boomerang mirror is broken');
+}
+
+function parseSteps(text) {
+  const steps = text.split(',').map((s) => s.split(':').map((v, i) => (i ? Number(v) : v)));
 
   for (const s of steps) {
     const ok = (s[0] === 'hold' && s.length === 2) || (s[0] === 'scroll' && s.length === 3);
@@ -251,8 +220,52 @@ if (mode === 'steps') {
       fail(`bad step "${s.join(':')}". Use hold:<sec> or scroll:<px or fraction>:<sec>`);
     }
   }
+
+  return steps;
 }
 
+// Every mode is a list of steps: ['hold', sec] or ['scroll', px or fraction, sec or undefined for --speed].
+// Holds shrink in a clip with a set length, so --seconds stays the real length.
+const seconds = num('seconds', 6);
+const hold = num('hold', 1.2);
+const short = Math.min(hold, seconds / 5);
+const to = num('to', vp.h);
+const MODES = {
+  loop: () => {
+    const move = (seconds - 2.5 * short) / 2;
+
+    return [
+      ['hold', short],
+      ['scroll', to, move],
+      ['hold', short],
+      ['scroll', 0, move],
+      ['hold', short / 2],
+    ];
+  },
+  down: () => [
+    ['hold', hold],
+    ['scroll', 1, undefined],
+    ['hold', hold],
+  ],
+  to: () => [
+    ['hold', short],
+    ['scroll', to, seconds - 2 * short],
+    ['hold', short],
+  ],
+  still: () => [['hold', seconds]],
+  steps: () => parseSteps(get('steps', '')),
+};
+const mode = get('mode', 'loop');
+
+if (!MODES[mode]) {
+  fail(`unknown --mode ${mode}. Use ${Object.keys(MODES).join(', ')}`);
+}
+
+const steps = MODES[mode]();
+const speed = num('speed', 400);
+const boomerang = opt.boomerang ? Math.round(num('boomerang') * FPS) : Infinity;
+const width = num('width', format === 'gif' ? GIF_WIDTH : 0); // 0: full size
+const crf = num('crf', CRF[format] ?? 0); // a GIF has no crf
 const stills = (opt.still ?? []).map((s) => {
   const i = s.indexOf(':');
 
@@ -265,13 +278,12 @@ const stills = (opt.still ?? []).map((s) => {
 
 // Virtual time: a screenshot takes longer than a frame, so the page's own motion would race ahead.
 // JS time steps with page.clock, and every CSS animation is paused at the same virtual time before each shot.
-const freeze = (t) => {
-  const born = (window.siteRecorderBorn ??= new WeakMap());
-
+const freeze = ([born, t]) => {
   for (const a of document.getAnimations()) {
+    // scroll-driven animations follow the scroll already
     if (!(a.timeline instanceof DocumentTimeline)) {
       continue;
-    } // scroll-driven animations follow the scroll already
+    }
 
     if (!born.has(a)) {
       born.set(a, t - (a.currentTime ?? 0));
@@ -281,20 +293,13 @@ const freeze = (t) => {
     a.currentTime = t - born.get(a);
   }
 };
-// the scrolled element: the window, or --scroller
-const scroller = get('scroller', null);
-const scrollMax = (sel) => {
-  const el = sel ? document.querySelector(sel) : document.scrollingElement;
 
-  if (!el) {
-    return -1;
-  }
-
-  return el.scrollHeight - el.clientHeight;
-};
-const scrollTop = (sel) => (sel ? (document.querySelector(sel)?.scrollTop ?? 0) : scrollY);
-const scrollSet = ([sel, y]) =>
-  (sel ? document.querySelector(sel) : window).scrollTo({ top: y, behavior: 'instant' });
+// Real-time waits while the page loads, before the clock pauses.
+const LOAD_MS = 5000; // fonts, images and late banners
+const PRELOAD_STEP_MS = 300; // lazy loaders fire from IntersectionObserver, a little after each scroll
+const PRELOAD_SETTLE_MS = 1000;
+const IMAGES_MS = 10000;
+const INTRO_MS = 3000; // virtual time for the page's own JS intro
 
 const dir = mkdtempSync(path.join(tmpdir(), 'site-recorder-'));
 const frame = (i) => `${dir}/${String(i).padStart(5, '0')}.jpg`;
@@ -309,13 +314,6 @@ try {
     isMobile: !!vp.mobile,
     hasTouch: !!vp.mobile,
   });
-  let now = 0;
-  const shot = async () => {
-    await page.clock.runFor(1000 / FPS);
-    now += 1000 / FPS;
-    await page.evaluate(freeze, now);
-    await page.screenshot({ path: frame(n++), type: 'jpeg', quality: 92 });
-  };
 
   // the fake clock runs on real time until pauseAt below, so the page loads as normal
   await page.clock.install();
@@ -333,7 +331,35 @@ try {
       .catch(() => fail(`--wait-for "${get('wait-for')}" did not appear in 30 s`));
   }
 
+  const scroller = get('scroller', null);
+  // Look the element up on every call: a click or a re-render can replace it.
+  const scrollMax = () =>
+    page.evaluate((sel) => {
+      const e = sel ? document.querySelector(sel) : document.scrollingElement;
+
+      return e ? e.scrollHeight - e.clientHeight : -1;
+    }, scroller);
+  const scrollTop = () =>
+    page.evaluate(
+      (sel) => (sel ? document.querySelector(sel) : document.scrollingElement).scrollTop,
+      scroller,
+    );
+  const scrollTo = (y) =>
+    page.evaluate(
+      ([sel, top]) =>
+        (sel ? document.querySelector(sel) : document.scrollingElement).scrollTo({
+          top,
+          behavior: 'instant',
+        }),
+      [scroller, y],
+    );
+
+  if ((await scrollMax()) < 0) {
+    fail(`--scroller "${scroller}" is not on the page`);
+  }
+
   const hide = (opt.hide ?? []).map((s) => `${s}{display:none!important}`).join('');
+
   await page.addStyleTag({
     content: `*{scroll-behavior:auto!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}${hide}`,
   });
@@ -341,23 +367,23 @@ try {
   await page.evaluate(() =>
     document.querySelectorAll('img[loading=lazy]').forEach((i) => (i.loading = 'eager')),
   );
-  await page.waitForTimeout(5000); // let fonts, images and the intro load on real time
+  await page.waitForTimeout(LOAD_MS);
 
   if (opt.preload) {
-    // shortcut: steps by one viewport on real time, a page that keeps growing (infinite feed) gets only what loads in 30 steps
+    // shortcut: 30 screens at most, an infinite feed gets only what loads by then
     for (let i = 0; i < 30; i++) {
-      const y = await page.evaluate(scrollTop, scroller);
+      const y = await scrollTop();
 
-      if (y >= (await page.evaluate(scrollMax, scroller))) {
+      if (y >= (await scrollMax())) {
         break;
       }
 
-      await page.evaluate(scrollSet, [scroller, y + vp.h]);
-      await page.waitForTimeout(300);
+      await scrollTo(y + vp.h);
+      await page.waitForTimeout(PRELOAD_STEP_MS);
     }
 
-    await page.evaluate(scrollSet, [scroller, 0]);
-    await page.waitForTimeout(1000);
+    await scrollTo(0);
+    await page.waitForTimeout(PRELOAD_SETTLE_MS);
   }
 
   for (const sel of opt.click ?? []) {
@@ -368,6 +394,7 @@ try {
 
   if (opt.poster) {
     const src = `data:image/jpeg;base64,${readFileSync(get('poster')).toString('base64')}`;
+
     await page.evaluate(
       (dataUrl) =>
         document.querySelectorAll('video').forEach((v) => {
@@ -381,69 +408,55 @@ try {
     );
   }
 
-  // wait for images still loading, at most 10 s
   await page
-    .waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 10000 })
+    .waitForFunction(() => [...document.images].every((i) => i.complete), null, {
+      timeout: IMAGES_MS,
+    })
     .catch(() => console.warn('warning: some images did not finish loading'));
-  await page.clock.runFor(3000); // let the page's own JS intro finish
+  await page.clock.runFor(INTRO_MS);
+  // pauseAt needs a time still ahead of the clock
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 50);
 
-  const pageH = await page.evaluate(scrollMax, scroller);
+  const pageH = await scrollMax();
 
-  if (pageH < 0) {
-    fail(`--scroller "${scroller}" is not on the page`);
-  }
-
-  const scrolls =
-    mode === 'steps' ? steps.some((s) => s[0] === 'scroll' && s[1] > 0) : mode !== 'still';
-
-  if (scrolls && pageH === 0) {
+  if (steps.some(([kind, target]) => kind === 'scroll' && target > 0) && pageH === 0) {
     fail(
       'the page does not scroll. If the site scrolls inside an element, pass it with --scroller "selector"',
     );
   }
 
   const at = (v) => Math.min(pageH, v <= 1 ? v * pageH : v);
-  const to = at(num('to', vp.h));
+  const born = await page.evaluateHandle(() => new WeakMap());
+  let now = 0;
+  const shot = async () => {
+    const dt = 1000 / FPS;
 
-  if (mode === 'steps') {
-    steps = steps.map(([k, a, b]) => (k === 'scroll' ? [k, at(a), b] : [k, a]));
-  } else if (mode === 'still') {
-    steps = [['hold', seconds]];
-  } else if (mode === 'to') {
-    steps = [
-      ['hold', hold],
-      ['scroll', to, Math.max(0.5, seconds - 2 * hold)],
-      ['hold', hold],
-    ];
-  } else if (mode === 'down') {
-    steps = [
-      ['hold', hold],
-      ['scroll', pageH, pageH / num('speed', 400)],
-      ['hold', hold],
-    ];
-  } else {
-    const move = Math.max(0.6, (seconds - 2.5 * hold) / 2);
-    steps = [
-      ['hold', hold],
-      ['scroll', to, move],
-      ['hold', hold],
-      ['scroll', 0, move],
-      ['hold', hold / 2],
-    ];
-  }
+    await page.clock.runFor(dt);
+    now += dt;
+    await page.evaluate(freeze, [born, now]);
+    await page.screenshot({ path: frame(n++), type: 'jpeg', quality: 92 });
+  };
 
   for (const [kind, a, b] of steps) {
     if (kind === 'hold') {
       for (let i = 0; i < Math.round(a * FPS); i++) {
+        if (n >= boomerang) {
+          break;
+        }
+
         await shot();
       }
     } else {
-      const y0 = await page.evaluate(scrollTop, scroller);
-      const f = Math.round(b * FPS);
+      const y0 = await scrollTop();
+      const y1 = at(a);
+      const f = Math.max(1, Math.round((b ?? Math.abs(y1 - y0) / speed) * FPS));
 
       for (let i = 1; i <= f; i++) {
-        await page.evaluate(scrollSet, [scroller, y0 + (a - y0) * ease(i / f)]);
+        if (n >= boomerang) {
+          break;
+        }
+
+        await scrollTo(y0 + (y1 - y0) * ease(i / f));
         await shot();
       }
     }
@@ -454,13 +467,10 @@ try {
   }
 
   if (opt.boomerang) {
-    const keep = Math.min(n, Math.round(num('boomerang') * FPS));
+    const back = mirror(n);
 
-    for (let i = 0; i < keep; i++) {
-      copyFileSync(frame(keep - 1 - i), frame(keep + i));
-    }
-
-    n = 2 * keep;
+    back.forEach((src, k) => copyFileSync(frame(src), frame(n + k)));
+    n += back.length;
   }
 
   for (const [sec, file] of stills) {
@@ -469,11 +479,8 @@ try {
   }
 
   // yuv420p needs even sizes, and a custom viewport can give odd ones
-  const width = get('width', format === 'gif' ? '800' : null);
-  const scale = width
-    ? `scale=${Number(width)}:-2:flags=lanczos`
-    : 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
-  // browsers play a GIF delay under 2/100 s at 10 fps, so a GIF gets a rate with a whole delay of 2/100 s or more
+  const scale = width ? `scale=${width}:-2:flags=lanczos` : 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
+  // browsers play a GIF delay under 2/100 s at 10 fps
   const gifFps = 100 / Math.max(2, Math.ceil(100 / FPS));
   const enc = {
     mp4: [
@@ -484,7 +491,7 @@ try {
       '-preset',
       'slow',
       '-crf',
-      get('crf', '18'),
+      String(crf),
       '-pix_fmt',
       'yuv420p',
       '-movflags',
@@ -496,7 +503,7 @@ try {
       '-c:v',
       'libvpx-vp9',
       '-crf',
-      get('crf', '32'),
+      String(crf),
       '-b:v',
       '0',
       '-row-mt',
@@ -511,6 +518,7 @@ try {
       '0',
     ],
   }[format];
+
   mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   execFileSync(
     'ffmpeg',

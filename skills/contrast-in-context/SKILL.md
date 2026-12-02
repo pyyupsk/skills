@@ -31,7 +31,7 @@ The two scripts sit in this skill folder. `${CLAUDE_SKILL_DIR}` is that folder. 
    | `standout`       | Must lead the eye                                      | 3:1 on the surface and louder than each neighbor                                        | house rule            |
    | `distinct`       | A state that must differ from its neighbors            | 1.3:1 against each neighbor                                                             | house rule, 1.4.1     |
 
-   If the color does not need to stand out, the surface check is enough. `link`, `focus` and `distinct` fail without `neighbors`.
+   If the color does not need to stand out, the surface check is enough. `link`, `focus`, `distinct` and `standout` fail without `neighbors`.
 
 4. Write a spec file with every theme and run the script. A theme lists its tokens. A tint is `{ "mix": "warning", "over": "background", "alpha": 0.1 }`, which matches Tailwind `bg-warning/10`. A token with its own alpha (`oklch(1 0 0 / 10%)`) is laid over the check's surface before it is measured.
 
@@ -84,7 +84,7 @@ The two scripts sit in this skill folder. `${CLAUDE_SKILL_DIR}` is that folder. 
 A photo, a screenshot, a video frame, a gradient or a shader has no single surface color. Text can pass on most of it and vanish where a bright patch runs under one word.
 
 1. Render the ground alone, with no text on it. Hide the text layer, or render the background component by itself. Keep any scrim or text shadow: they are part of the ground. To keep a `text-shadow` and drop the glyphs, set the text `color: transparent`. A ground with the text still on it measures the text, not the surface. The ground must be opaque: render it on its real page background.
-2. Find each text block. Give a box in pixels or in fractions of the image (`x0,y0,x1,y1`, y down). Or give a mask: an image the same size, white where text sits.
+2. Find each text block. Give a box in pixels or in fractions of the image (`x0,y0,x1,y1`, y down). When all four numbers are 1 or less, the box is read as fractions. Or give a mask: an image the same size, white where text sits.
 3. Run the script with each text color. Write a faded color as `color@alpha`, the way CSS `opacity` lays it over the ground. Colors take the same formats as the spec file.
 
    ```sh
@@ -116,8 +116,8 @@ A photo, a screenshot, a video frame, a gradient or a shader has no single surfa
 - A focus ring needs 3:1 against what is beside it (1.4.11 AA). For AAA (2.4.13), its pixels must also change by 3:1 from the unfocused state, and it must be at least as large as a 2px outline around the control. The script checks the color, not the size. Focus Not Obscured (2.4.11) is about sticky headers hiding the focused control, not color.
 - A `distinct` or `link` failure means only hue separates two colors. About 1 in 12 men and 1 in 200 women have a color vision deficiency, mostly red-green (deuteranopia, protanopia). They cannot see a hue-only difference. A luminance gap survives every type. Change lightness, or add a second cue: an underline, an icon, a weight, a label (1.4.1 Use of Color).
 - Keep the spec file next to the design system, so the next color change runs the same checks.
-- Colors: `oklch(l c h [/ a])`, `rgb(r g b [/ a])`, `#rgb`, `#rrggbb`, `#rrggbbaa`. Alpha composites in sRGB, as browsers do. Out-of-gamut `oklch` is clipped per channel.
-- Both scripts exit 1 when a check fails and print the error when the input is wrong.
+- Colors: `oklch(l c h [/ a])`, `rgb(r g b [/ a])`, `rgba(r, g, b, a)`, `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`. Alpha composites in sRGB, as browsers do. Out-of-gamut `oklch` is clipped per channel.
+- Both scripts exit 1 when a check fails, and exit 2 with the error when the input is wrong.
 
 ## Not covered
 

@@ -7,16 +7,14 @@ import { AbsoluteFill, useCurrentFrame, useDelayRender, useVideoConfig } from 'r
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
-export const overlaps = (a: Box, b: Box, tol = 2) =>
-  a.left < b.right - tol &&
-  b.left < a.right - tol &&
-  a.top < b.bottom - tol &&
-  b.top < a.bottom - tol;
+// 2 px of touching edges is not an overlap.
+const overlaps = (a: Box, b: Box) =>
+  a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
 
-// Safe area insets in px from each edge.
+// px from each edge
 export type Insets = { top: number; right: number; bottom: number; left: number };
 
-export const outside = (r: Box, w: number, h: number, i: Insets) =>
+const outside = (r: Box, w: number, h: number, i: Insets) =>
   r.left < i.left || r.top < i.top || r.right > w - i.right || r.bottom > h - i.bottom;
 
 const opacity = (el: Element): number => {

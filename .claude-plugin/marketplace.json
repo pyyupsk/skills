@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "pyyupsk",
-  "description": "Agent skills for design, motion, video and debugging work",
+  "description": "Agent skills for design, motion, video, usability testing and debugging",
   "owner": {
     "name": "Pongsakorn Thipayanate",
     "url": "https://github.com/pyyupsk"

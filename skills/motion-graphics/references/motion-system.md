@@ -36,16 +36,15 @@ Reference must be rich. Reject (and ask for another) if it shows only one trick.
 ## 2. Token schema (`src/motion/tokens.ts`)
 
 ```text
-fps, sec()                       time helper
+FPS, sec()                       composition fps, seconds to frames
 duration: micro fast base slow hold
 spring: settle snap soft heavy   {damping, stiffness, mass}
-ease: outExpo inOutCubic inExpo outBack (bezier)
+ease: outExpo outQuint inOutCubic inExpo outBack (bezier)
 stagger: letter word item        frames between siblings
 transition: cut quick base       frames
 distance: nudge shift travel     px for entrances
-camera: pushIn (scale from->to), drift (px), shake (amp, freq)
-beat: bpm, barsPerScene          rhythm
-holdRatio                        0..1 time fully still per scene
+camera: pushIn (scale from->to), driftPx, shake (amp, freq)
+rhythm: bpm, barsPerScene, holdRatio (0..1 time fully still per scene)
 palette: bg ink accent accent2 mute
 type: display body mono          font family + weights + tracking
 motif                            description of recurring element
@@ -105,7 +104,7 @@ If user supplies a logo/brand: pull colors from the logo (read pixels or SVG fil
 Eight rules (illustrative, derive your own from references):
 
 1. Elements never fade in. They enter from 40-120px offset or scale 0.6, fast.
-2. Arrivals overshoot 8-12% then settle: `spring.settle` (damping 14, stiffness 140, mass 0.8).
+2. Arrivals overshoot 8-12% then settle: `spring.settle`.
 3. Text animates per letter, stagger 2 frames, masked reveal upward.
 4. Scene changes use one of: `slide`, `wipe`, shape-wipe. 12-18 frames. Never repeat the same type twice in a row.
 5. Arrivals use `outExpo`. Moves use `inOutCubic`. No linear.

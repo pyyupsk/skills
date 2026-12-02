@@ -1,12 +1,6 @@
-"""Pick colours for a grainy gradient from an image (a screenshot, a logo, a product photo).
+"""Pick 2 or 3 colours for a grainy gradient from an image.
 
 usage: python3 palette.py <image> [count=3]
-
-It ignores transparent, near-white, near-black and grey pixels (page backgrounds and text), groups the rest,
-and ranks the groups by size. It drops a group too close to one already picked (OKLab distance), and lifts a
-muddy colour into the range the fields read best in: OKLCH lightness 0.45-0.75, chroma 0.08 or more.
-
-Line 1 of the output is the hex values, ready to paste. The lines after it show each colour in OKLCH.
 """
 import colorsys
 import math
@@ -70,8 +64,9 @@ def _selfcheck():
     for c in [(60, 143, 211), (224, 176, 122), (255, 0, 0)]:
         back = from_oklab(*oklab(c))
         assert all(abs(round(to_srgb(v) * 255) - x) <= 1 for v, x in zip(back, c)), c
-    assert lift((40, 30, 20)) != (40, 30, 20)  # muddy brown gets lifted
-    assert lift((60, 143, 211)) == (60, 143, 211)  # a good blue stays
+    L, a, b = oklab(lift((40, 30, 20)))
+    assert L_MIN - 0.01 <= L <= L_MAX + 0.01 and math.hypot(a, b) >= C_MIN - 0.01, (L, a, b)
+    assert lift((60, 143, 211)) == (60, 143, 211)
 
 
 _selfcheck()

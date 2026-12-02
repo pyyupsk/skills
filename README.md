@@ -1,13 +1,57 @@
 # skills
 
-Agent skills for design, motion, video and debugging work. Each skill is a folder in `skills/` with a `SKILL.md` that follows the [Agent Skills specification](https://agentskills.io/specification).
+[![CI](https://github.com/pyyupsk/skills/actions/workflows/ci.yml/badge.svg)](https://github.com/pyyupsk/skills/actions/workflows/ci.yml)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-spec-d97757)](https://agentskills.io/specification)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Node](https://img.shields.io/badge/Node-%3E%3D24.2-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Install
+Agent skills for design, motion, video, usability testing and debugging. They work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode and other agents that read the Agent Skills format.
 
-With the [skills CLI](https://skills.sh) (Claude Code, Codex, Cursor, Gemini CLI, OpenCode and others):
+[📘 Agent Skills spec](https://agentskills.io/specification) · [🌐 Website](https://fasu.dev)
+
+## Features
+
+- 🧩 7 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
+- 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
+- 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
+- 📼 A site recorder that scrolls a live page frame by frame on virtual time, so the video never stutters
+- 🧪 Every script is TypeScript, runs on Node with no build step, and is tested in CI
+
+## Skills
+
+### Design
+
+| Skill                                               | What it does                                                                     | Needs                   |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- |
+| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images   | Node, ffmpeg for images |
+| [`grainy-gradient`](skills/grainy-gradient)         | A near-black background with soft fields of colour and white grain, almost still | WebGL, Node and ffmpeg  |
+
+### Motion and video
+
+| Skill                                       | What it does                                                                        | Needs                    |
+| ------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------ |
+| [`motion-curves`](skills/motion-curves)     | Picks the easing or spring with you, then gives it as CSS, GSAP, Remotion or Motion | Nothing                  |
+| [`motion-graphics`](skills/motion-graphics) | Plans and builds videos in Remotion: brief, motion system, storyboard, build, QA    | Remotion, Node           |
+| [`site-recorder`](skills/site-recorder)     | Records a website into mp4, webm or gif with a smooth scroll of your choice         | Node, Playwright, ffmpeg |
+
+### Research and debugging
+
+| Skill                                     | What it does                                                                      | Needs   |
+| ----------------------------------------- | --------------------------------------------------------------------------------- | ------- |
+| [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals | Node    |
+| [`debugging`](skills/debugging)           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once        | Nothing |
+
+Node means Node.js 24.2 or later, which runs the `.ts` scripts directly. Bun works too.
+
+## Quick start
+
+With the [skills CLI](https://skills.sh):
 
 ```sh
-npx skills add pyyupsk/skills
+npx skills add pyyupsk/skills                         # pick skills and agents from a list
+npx skills add pyyupsk/skills --skill site-recorder   # one skill
 ```
 
 As a Claude Code plugin:
@@ -17,6 +61,42 @@ claude plugin marketplace add pyyupsk/skills
 claude plugin install pyyupsk@pyyupsk
 ```
 
+## Usage
+
+You do not call a skill by hand. Each `SKILL.md` says when it applies. If your request matches, the agent loads the skill. Ask for the work:
+
+```text
+Record https://example.com as a 6 second loop for a portfolio post
+Is the grey text on the hero image readable?
+Make a launch video for this README
+```
+
+To update or remove skills:
+
+```sh
+npx skills update
+npx skills remove site-recorder
+claude plugin update pyyupsk@pyyupsk
+```
+
+## Development
+
+You need Bun and Node 24.2 or later.
+
+```sh
+bun install
+bun run lint
+bun run format:check
+bun run typecheck
+bun run test
+```
+
+CI also checks each skill against the Agent Skills spec with `skills-ref`, and the plugin with `claude plugin validate --strict`.
+
+## Why?
+
+I wrote these while making real things: profile covers, portfolio videos, a design system. Each one began as a script I ran by hand. So each has a test or a check behind it, and a reason for every default. They are written to work for anyone, with no paths or tools that only my machine has.
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © 2026 [Pongsakorn Thipayanate](https://github.com/pyyupsk)

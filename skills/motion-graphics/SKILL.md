@@ -72,7 +72,7 @@ Fix, then render.
 
 ### 7. Render and deliver
 
-`npx remotion render <CompId> out/<name>.mp4`. Add `--props`, `--codec`, `--scale` or `--concurrency` as needed. Stills: `npx remotion still`. Transparent overlays, codecs, per-platform settings and batch rendering are in `references/remotion-recipes.md` §12 and `references/platform-specs.md`. If the sandbox cannot render (no Chrome Headless Shell, no ffmpeg or no network), deliver the project and the exact commands, and say clearly that nothing was rendered. Never imply a render happened when it did not.
+`npx remotion render <CompId> out/<name>.mp4`. Add `--props`, `--codec`, `--scale` or `--concurrency` as needed. On a laptop or any machine with 16 GB of RAM or less, follow `references/render-safely.md`: one render at a time, Studio stopped, `--concurrency=2` and a memory cap. Stills: `npx remotion still`. Transparent overlays, codecs, per-platform settings and batch rendering are in `references/remotion-recipes.md` §12 and `references/platform-specs.md`. If the sandbox cannot render (no Chrome Headless Shell, no ffmpeg or no network), deliver the project and the exact commands, and say clearly that nothing was rendered. Never imply a render happened when it did not.
 
 Deliver: project files, `motion.md`, tokens, render commands, assumptions, and what to tweak. One paragraph of notes at most.
 
@@ -117,6 +117,7 @@ Transcript, article, README, thread or slides to video: summarize into 5-9 beats
 - `references/platform-specs.md`: sizes, fps, bitrates, safe zones, loudness and captions per platform
 - `references/brief-and-storyboard.md`: brief card, beat sheet, approval gates, client motion sheet, character sheet
 - `references/remotion-recipes.md`: TypeScript patterns, beat grid, media, audio, transitions, captions, render commands, performance
+- `references/render-safely.md`: concurrency, cache sizes, memory cap per OS and cleanup for local renders
 - `references/other-tools.md`: HTML, Three.js, Lottie, Blender, video-model prompting
 - `references/qa-checklist.md`: checks, accessibility limits and failure modes
 - `scripts/lint_determinism.ts`, `scripts/beatgrid.ts`, `assets/*` templates, `assets/LayoutCheck.tsx` (overlap, overflow, safe-area check)

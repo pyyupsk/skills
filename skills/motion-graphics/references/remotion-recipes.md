@@ -318,12 +318,12 @@ A seamless loop has the same state at frame 0 as at frame N (one past the last f
 npx remotion studio                                   # preview and edit props
 npx remotion still Promo out/f45.png --frame=45
 npx remotion render Promo out/promo.mp4               # H.264, CRF 18
-npx remotion render Promo out/promo.mp4 --props=props.json --concurrency=50%
+npx remotion render Promo out/promo.mp4 --props=props.json --concurrency=2
 npx remotion render Promo out/promo.mp4 --frames=0-90 --scale=0.5   # quick draft
 npx remotion render Promo out/promo-4k.mp4 --scale=2  # 4K from a 1080 design
 npx remotion render Promo out/overlay.mov --codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png   # alpha
 npx remotion render Promo out/overlay.webm --codec=vp9 --pixel-format=yuva420p --image-format=png   # alpha WebM
-npx remotion benchmark                                # pick the best --concurrency
+npx remotion benchmark --concurrencies=1,2,3 --frames=0-90 --runs=1   # pick --concurrency
 ```
 
 - Codecs: `h264` (default), `h265`, `vp8`, `vp9`, `av1`, `prores`, `gif`. Default CRF: H.264 18, H.265 23, VP9 28. `--crf` and `--video-bitrate` exclude each other.
@@ -332,6 +332,7 @@ npx remotion benchmark                                # pick the best --concurre
 - Transparent output needs no background on the composition. Test alpha on a colored background.
 - Pass props as a JSON file path on Windows, because inline JSON loses its quotes.
 - Per-platform presets: `references/platform-specs.md` §5.
+- Local renders on a small machine: `references/render-safely.md` (concurrency, cache sizes, memory cap).
 
 Batch from Node:
 
@@ -364,5 +365,5 @@ License: Remotion is free for individuals and for companies of up to 3 people. L
 - Cap particles: a few hundred DOM nodes, thousands on canvas.
 - Use `<Img>` from `remotion` (it waits for load) and size images to their display size.
 - `--image-format=jpeg` (default) is faster than `png`. Use `png` only for alpha. VP8 and VP9 encode slowly.
-- Find slow frames with `--log=verbose`. Tune `--concurrency` with `npx remotion benchmark`. The first frames per tab are slow by nature.
+- Find slow frames with `--log=verbose`. Tune `--concurrency` with `npx remotion benchmark` under a memory cap (`references/render-safely.md`). The first frames per tab are slow by nature.
 - While iterating, preview with `--scale=0.5` and `--frames=<range>`.

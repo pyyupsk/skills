@@ -2,7 +2,7 @@
 name: motion-graphics
 description: Build motion graphics and animated videos with code, Remotion-first (React, TypeScript, frame-deterministic render to MP4/WebM/still). Runs a gated pipeline - brief, motion design system, beat-sheet/storyboard, build, audio sync, QA, render. Use whenever the user wants a promo, launch film, explainer, kinetic typography, logo reveal, lower thirds, data/chart animation, YouTube intro, captioned reel, product UI animation, loop/GIF, or any "make a video/animation/motion piece" request, even if they never say "motion graphics" or "Remotion". Also use to extract a reusable motion design system from a reference video, to write a timestamped prompt for a video model (Seedance, Higgsfield, Veo, Kling), or to turn an existing page, article, transcript or README into an animated video. Pair with the official Remotion agent skills for API details.
 license: MIT
-compatibility: Built for Remotion 4.0.400 or later, React and Node.js. The scripts need Node.js 18 or later.
+compatibility: Built for Remotion 4.0.400 or later and React. The scripts need Node.js 24.2 or later (it runs .ts files directly), or Bun.
 ---
 
 # Motion Graphics (Remotion-first)
@@ -51,7 +51,7 @@ Fill the per-second table from `assets/beat-sheet.template.md`: time range, what
 
 ### 4. Build
 
-- One `<Composition>` per deliverable and aspect ratio. Scenes are components. Timing comes from a beat grid (`scripts/beatgrid.mjs`), never from magic frame numbers.
+- One `<Composition>` per deliverable and aspect ratio. Scenes are components. Timing comes from a beat grid (`scripts/beatgrid.ts`), never from magic frame numbers.
 - Every move comes from `tokens.ts`. No inline springs or durations.
 - Copy `assets/LayoutCheck.tsx` to `src/motion/`, wrap each composition in `<LayoutCheck>`, and put `data-check` on text, logos and cards. For vertical video, pass the platform safe zone (`references/platform-specs.md`).
 - Define props with a zod schema so copy, colors and logos are parameters. This enables batch variants and editing in Studio.
@@ -64,7 +64,7 @@ Sound design is half the perceived quality. Cut on downbeats, hit SFX on impacts
 
 ### 6. QA (always before presenting)
 
-1. `node scripts/lint_determinism.mjs src`
+1. `node scripts/lint_determinism.ts src`
 2. The layout check at each hero frame (`references/qa-checklist.md` §1).
 3. The rest of `references/qa-checklist.md`: stills at every beat boundary and mid-transition, safe zones, reading time, flashing limits, loop seam, audio sync and loudness.
 
@@ -81,7 +81,7 @@ Deliver: project files, `motion.md`, tokens, render commands, assumptions, and w
 Remotion renders each frame on its own, often in parallel tabs. The output must be a pure function of `frame`.
 
 1. All animation derives from `useCurrentFrame()` and `useVideoConfig()`. Use `interpolate`, `spring`, `Easing` and `interpolateColors`.
-2. **Forbidden**: CSS `transition`, CSS `@keyframes`/`animation`, Tailwind `animate-*`/`transition-*`, `setTimeout`/`setInterval`, `requestAnimationFrame`, `Date.now()`, `performance.now()`, `Math.random()`, and `useFrame()` from React Three Fiber. Use `random('seed')` from `remotion` for pseudo-random values. `scripts/lint_determinism.mjs` finds these.
+2. **Forbidden**: CSS `transition`, CSS `@keyframes`/`animation`, Tailwind `animate-*`/`transition-*`, `setTimeout`/`setInterval`, `requestAnimationFrame`, `Date.now()`, `performance.now()`, `Math.random()`, and `useFrame()` from React Three Fiber. Use `random('seed')` from `remotion` for pseudo-random values. `scripts/lint_determinism.ts` finds these.
 3. Use `<Sequence>`, `<Series>` and `<TransitionSeries>` for time. The frame resets to 0 inside a Sequence.
 4. Load fonts, images and media through Remotion: `@remotion/google-fonts` or `@remotion/fonts`, `staticFile`, `<Img>`, and `useDelayRender()` for any other async work. Unloaded fonts are the top cause of wrong text metrics.
 5. Clamp interpolations (`extrapolateLeft/Right: 'clamp'`) unless you want extrapolation.
@@ -119,4 +119,4 @@ Transcript, article, README, thread or slides to video: summarize into 5-9 beats
 - `references/remotion-recipes.md`: TypeScript patterns, beat grid, media, audio, transitions, captions, render commands, performance
 - `references/other-tools.md`: HTML, Three.js, Lottie, Blender, video-model prompting
 - `references/qa-checklist.md`: checks, accessibility limits and failure modes
-- `scripts/lint_determinism.mjs`, `scripts/beatgrid.mjs`, `assets/*` templates, `assets/LayoutCheck.tsx` (overlap, overflow, safe-area check)
+- `scripts/lint_determinism.ts`, `scripts/beatgrid.ts`, `assets/*` templates, `assets/LayoutCheck.tsx` (overlap, overflow, safe-area check)

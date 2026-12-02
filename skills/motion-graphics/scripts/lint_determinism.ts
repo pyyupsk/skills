@@ -1,6 +1,5 @@
-#!/usr/bin/env node
 // Flags non-deterministic patterns that break frame-exact Remotion renders.
-// Usage: node lint_determinism.mjs [dir=src] ; exit 1 if findings.
+// Usage: node lint_determinism.ts [dir=src] ; exit 1 if findings.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
@@ -34,8 +33,8 @@ const rules = [
   },
 ];
 
-const findings = [];
-const walk = (dir) => {
+const findings: string[] = [];
+const walk = (dir: string): void => {
   for (const name of readdirSync(dir)) {
     if (skip.has(name)) {
       continue;

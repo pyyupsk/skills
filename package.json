@@ -16,6 +16,7 @@
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2008",
+    "playwright": "^1.65.2",
     "react": "^19.3.1",
     "remotion": "^4.0.548",
     "typescript": "^7.0.2"

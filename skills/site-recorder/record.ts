@@ -1,5 +1,5 @@
 // Records a live website frame by frame into a video, smooth at any frame rate, by running the page on virtual time.
-// usage: node record.mjs <url> <out.mp4|out.webm|out.gif> [options]
+// usage: node record.ts <url> <out.mp4|out.webm|out.gif> [options]
 //
 // Scroll (--mode):
 //   loop        hold, scroll down to --to, hold, scroll back to the top, hold. Last frame = first frame. (default)
@@ -34,10 +34,12 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import type * as Playwright from 'playwright';
+
 // a Fail prints a plain message instead of a stack
 class Fail extends Error {}
 
-const fail = (msg) => {
+const fail = (msg: string): never => {
   throw new Fail(msg);
 };
 
@@ -53,7 +55,7 @@ const usage = readFileSync(new URL(import.meta.url))
   .filter((l) => l.startsWith('//'))
   .map((l) => l.slice(3))
   .join('\n');
-const KNOWN = new Set(usage.match(/--[a-z-]+/g).map((o) => o.slice(2)));
+const KNOWN = new Set((usage.match(/--[a-z-]+/g) ?? []).map((o) => o.slice(2)));
 const FLAGS = new Set(['preload']);
 const [url, out, ...rest] = process.argv.slice(2);
 
@@ -62,13 +64,14 @@ if (!url || !out) {
   process.exit(2);
 }
 
-const opt = {};
+const opt: Record<string, string[]> = {};
 
 for (let i = 0; i < rest.length; i++) {
-  const k = rest[i].replace(/^--/, '');
+  const arg = rest[i] ?? '';
+  const k = arg.replace(/^--/, '');
 
-  if (!rest[i].startsWith('--') || !KNOWN.has(k)) {
-    fail(`unknown option ${rest[i]}. Run with no arguments to list options.`);
+  if (!arg.startsWith('--') || !KNOWN.has(k)) {
+    fail(`unknown option ${arg}. Run with no arguments to list options.`);
   }
 
   if (FLAGS.has(k)) {
@@ -76,26 +79,25 @@ for (let i = 0; i < rest.length; i++) {
     continue;
   }
 
-  if (rest[i + 1] === undefined) {
-    fail(`${rest[i]} needs a value`);
-  }
+  const value = rest[++i] ?? fail(`${arg} needs a value`);
 
-  (opt[k] ??= []).push(rest[++i]);
+  (opt[k] ??= []).push(value);
 }
 
-const get = (k, d) => opt[k]?.[0] ?? d;
-const num = (k, d) => {
-  const v = Number(get(k, d));
+const get = (k: string, d = '') => opt[k]?.[0] ?? d;
+const num = (k: string, d?: number) => {
+  const raw = opt[k]?.[0];
+  const v = raw === undefined ? d : Number(raw);
 
-  if (!Number.isFinite(v) || v < 0) {
-    fail(`--${k} must be a number, got ${get(k, d)}`);
+  if (v === undefined || !Number.isFinite(v) || v < 0) {
+    return fail(`--${k} must be a number, got ${raw}`);
   }
 
   return v;
 };
 
 const format = path.extname(out).slice(1).toLowerCase();
-const CRF = { mp4: 18, webm: 32 };
+const CRF: Record<string, number> = { mp4: 18, webm: 32 };
 const GIF_WIDTH = 800;
 
 if (!['mp4', 'webm', 'gif'].includes(format)) {
@@ -112,10 +114,10 @@ if (opt.poster && !existsSync(get('poster'))) {
   fail(`--poster file not found: ${get('poster')}`);
 }
 
-let chromium;
+let chromium: typeof Playwright.chromium;
 
 try {
-  ({ chromium } = createRequire(path.resolve('package.json'))('playwright'));
+  ({ chromium } = createRequire(path.resolve('package.json'))('playwright') as typeof Playwright);
 } catch {
   ({ chromium } = await import('playwright').catch(() =>
     fail(
@@ -124,19 +126,19 @@ try {
   ));
 }
 
-const VIEWPORTS = {
+type Viewport = { w: number; h: number; s: number; mobile?: boolean };
+const VIEWPORTS: Record<string, Viewport> = {
   desktop: { w: 1440, h: 900, s: 4 / 3 },
   wide: { w: 1440, h: 810, s: 4 / 3 },
   phone: { w: 390, h: 844, s: 2, mobile: true },
 };
 const vpArg = get('viewport', 'desktop');
 const m = /^(\d+)x(\d+)(?:@([\d.]+)(?:\/([\d.]+))?)?$/.exec(vpArg);
-const vp =
-  VIEWPORTS[vpArg] ?? (m && { w: +m[1], h: +m[2], s: m[3] ? +m[3] / (m[4] ? +m[4] : 1) : 1 });
-
-if (!vp) {
-  fail(`unknown --viewport ${vpArg}. Use ${Object.keys(VIEWPORTS).join(', ')} or WxH@scale`);
-}
+const vp: Viewport =
+  VIEWPORTS[vpArg] ??
+  (m
+    ? { w: Number(m[1]), h: Number(m[2]), s: m[3] ? Number(m[3]) / (m[4] ? Number(m[4]) : 1) : 1 }
+    : fail(`unknown --viewport ${vpArg}. Use ${Object.keys(VIEWPORTS).join(', ')} or WxH@scale`));
 
 const FPS = num('fps', 60);
 
@@ -146,9 +148,9 @@ if (FPS < 1) {
 
 // Cruise: speed rises as a half sine over the first --ramp, holds, and falls over the last --ramp.
 const ramp = Math.min(0.5, num('ramp', 0.25));
-const cruise = (t) => {
+const cruise = (t: number) => {
   const v = 1 / (1 - ramp); // steady speed that covers the whole distance
-  const up = (x) => v * (x / 2 - (ramp / (2 * Math.PI)) * Math.sin((Math.PI * x) / ramp));
+  const up = (x: number) => v * (x / 2 - (ramp / (2 * Math.PI)) * Math.sin((Math.PI * x) / ramp));
 
   if (t < ramp) {
     return up(t);
@@ -161,7 +163,7 @@ const cruise = (t) => {
   return v * (ramp / 2 + (t - ramp));
 };
 // the in-out curves of easings.net, for a move that is slow at both ends with no steady middle
-const EASES = {
+const EASES: Record<string, (t: number) => number> = {
   cruise,
   linear: (t) => t,
   easeInOutSine: (t) => -(Math.cos(Math.PI * t) - 1) / 2,
@@ -179,11 +181,9 @@ const EASES = {
   easeInOutCirc: (t) =>
     t < 0.5 ? (1 - Math.sqrt(1 - (2 * t) ** 2)) / 2 : (Math.sqrt(1 - (-2 * t + 2) ** 2) + 1) / 2,
 };
-const ease = EASES[get('ease', 'cruise')];
-
-if (!ease) {
+const ease =
+  EASES[get('ease', 'cruise')] ??
   fail(`unknown --ease. Use one of: ${Object.keys(EASES).join(', ')}`);
-}
 
 for (const [name, f] of Object.entries(EASES)) {
   let prev = 0;
@@ -204,24 +204,31 @@ for (const [name, f] of Object.entries(EASES)) {
 }
 
 // A boomerang plays frames 0..n-1, then n-2 down to 1, so the loop turns at both ends without showing a frame twice.
-const mirror = (n) => Array.from({ length: Math.max(0, n - 2) }, (_, i) => n - 2 - i);
+const mirror = (n: number) => Array.from({ length: Math.max(0, n - 2) }, (_, i) => n - 2 - i);
 
 if (mirror(4).join() !== '2,1' || mirror(2).length) {
   throw new Error('boomerang mirror is broken');
 }
 
-function parseSteps(text) {
-  const steps = text.split(',').map((s) => s.split(':').map((v, i) => (i ? Number(v) : v)));
+type Step = ['hold', number] | ['scroll', number, number | undefined];
 
-  for (const s of steps) {
-    const ok = (s[0] === 'hold' && s.length === 2) || (s[0] === 'scroll' && s.length === 3);
+function parseSteps(text: string): Step[] {
+  return text.split(',').map((s): Step => {
+    const [kind, ...nums] = s.split(':');
+    const [a, b] = nums.map(Number);
 
-    if (!ok || s.slice(1).some((v) => !Number.isFinite(v))) {
-      fail(`bad step "${s.join(':')}". Use hold:<sec> or scroll:<px or fraction>:<sec>`);
+    if (nums.every((v) => Number.isFinite(Number(v))) && a !== undefined) {
+      if (kind === 'hold' && nums.length === 1) {
+        return ['hold', a];
+      }
+
+      if (kind === 'scroll' && nums.length === 2) {
+        return ['scroll', a, b];
+      }
     }
-  }
 
-  return steps;
+    return fail(`bad step "${s}". Use hold:<sec> or scroll:<px or fraction>:<sec>`);
+  });
 }
 
 // Every mode is a list of steps: ['hold', sec] or ['scroll', px or fraction, sec or undefined for --speed].
@@ -230,7 +237,7 @@ const seconds = num('seconds', 6);
 const hold = num('hold', 1.2);
 const short = Math.min(hold, seconds / 5);
 const to = num('to', vp.h);
-const MODES = {
+const MODES: Record<string, () => Step[]> = {
   loop: () => {
     const move = (seconds - 2.5 * short) / 2;
 
@@ -256,21 +263,18 @@ const MODES = {
   steps: () => parseSteps(get('steps', '')),
 };
 const mode = get('mode', 'loop');
-
-if (!MODES[mode]) {
-  fail(`unknown --mode ${mode}. Use ${Object.keys(MODES).join(', ')}`);
-}
-
-const steps = MODES[mode]();
+const steps = (
+  MODES[mode] ?? fail(`unknown --mode ${mode}. Use ${Object.keys(MODES).join(', ')}`)
+)();
 const speed = num('speed', 400);
 const boomerang = opt.boomerang ? Math.round(num('boomerang') * FPS) : Infinity;
 const width = num('width', format === 'gif' ? GIF_WIDTH : 0); // 0: full size
 const crf = num('crf', CRF[format] ?? 0); // a GIF has no crf
-const stills = (opt.still ?? []).map((s) => {
+const stills = (opt.still ?? []).map((s): [number, string] => {
   const i = s.indexOf(':');
 
   if (i < 1 || !Number.isFinite(Number(s.slice(0, i)))) {
-    fail(`bad --still "${s}". Use sec:file.jpg`);
+    return fail(`bad --still "${s}". Use sec:file.jpg`);
   }
 
   return [Number(s.slice(0, i)), s.slice(i + 1)];
@@ -278,7 +282,7 @@ const stills = (opt.still ?? []).map((s) => {
 
 // Virtual time: a screenshot takes longer than a frame, so the page's own motion would race ahead.
 // JS time steps with page.clock, and every CSS animation is paused at the same virtual time before each shot.
-const freeze = ([born, t]) => {
+const freeze = ([born, t]: readonly [WeakMap<Animation, number>, number]) => {
   for (const a of document.getAnimations()) {
     // scroll-driven animations follow the scroll already
     if (!(a.timeline instanceof DocumentTimeline)) {
@@ -286,11 +290,11 @@ const freeze = ([born, t]) => {
     }
 
     if (!born.has(a)) {
-      born.set(a, t - (a.currentTime ?? 0));
+      born.set(a, t - Number(a.currentTime ?? 0));
     }
 
     a.pause();
-    a.currentTime = t - born.get(a);
+    a.currentTime = t - (born.get(a) ?? 0);
   }
 };
 
@@ -302,9 +306,9 @@ const IMAGES_MS = 10000;
 const INTRO_MS = 3000; // virtual time for the page's own JS intro
 
 const dir = mkdtempSync(path.join(tmpdir(), 'site-recorder-'));
-const frame = (i) => `${dir}/${String(i).padStart(5, '0')}.jpg`;
+const frame = (i: number) => `${dir}/${String(i).padStart(5, '0')}.jpg`;
 let n = 0;
-let browser;
+let browser: Playwright.Browser | undefined;
 
 try {
   browser = await chromium.launch();
@@ -319,7 +323,7 @@ try {
   await page.clock.install();
   const res = await page
     .goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 })
-    .catch((e) => fail(`could not open ${url}: ${e.message.split('\n')[0]}`));
+    .catch((e: Error) => fail(`could not open ${url}: ${e.message.split('\n')[0]}`));
 
   if (res && res.status() >= 400) {
     console.warn(`warning: ${url} answered HTTP ${res.status()}. Check the URL in a browser.`);
@@ -331,7 +335,7 @@ try {
       .catch(() => fail(`--wait-for "${get('wait-for')}" did not appear in 30 s`));
   }
 
-  const scroller = get('scroller', null);
+  const scroller = opt.scroller?.[0];
   // Look the element up on every call: a click or a re-render can replace it.
   const scrollMax = () =>
     page.evaluate((sel) => {
@@ -341,17 +345,17 @@ try {
     }, scroller);
   const scrollTop = () =>
     page.evaluate(
-      (sel) => (sel ? document.querySelector(sel) : document.scrollingElement).scrollTop,
+      (sel) => (sel ? document.querySelector(sel) : document.scrollingElement)?.scrollTop ?? 0,
       scroller,
     );
-  const scrollTo = (y) =>
+  const scrollTo = (y: number) =>
     page.evaluate(
       ([sel, top]) =>
-        (sel ? document.querySelector(sel) : document.scrollingElement).scrollTo({
+        (sel ? document.querySelector(sel) : document.scrollingElement)?.scrollTo({
           top,
           behavior: 'instant',
         }),
-      [scroller, y],
+      [scroller, y] as const,
     );
 
   if ((await scrollMax()) < 0) {
@@ -365,7 +369,9 @@ try {
   });
   // native lazy images load only near the viewport, so they would pop in during the scroll
   await page.evaluate(() =>
-    document.querySelectorAll('img[loading=lazy]').forEach((i) => (i.loading = 'eager')),
+    document
+      .querySelectorAll<HTMLImageElement>('img[loading=lazy]')
+      .forEach((i) => (i.loading = 'eager')),
   );
   await page.waitForTimeout(LOAD_MS);
 
@@ -425,15 +431,15 @@ try {
     );
   }
 
-  const at = (v) => Math.min(pageH, v <= 1 ? v * pageH : v);
-  const born = await page.evaluateHandle(() => new WeakMap());
+  const at = (v: number) => Math.min(pageH, v <= 1 ? v * pageH : v);
+  const born = await page.evaluateHandle(() => new WeakMap<Animation, number>());
   let now = 0;
   const shot = async () => {
     const dt = 1000 / FPS;
 
     await page.clock.runFor(dt);
     now += dt;
-    await page.evaluate(freeze, [born, now]);
+    await page.evaluate(freeze, [born, now] as const);
     await page.screenshot({ path: frame(n++), type: 'jpeg', quality: 92 });
   };
 
@@ -482,7 +488,7 @@ try {
   const scale = width ? `scale=${width}:-2:flags=lanczos` : 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
   // browsers play a GIF delay under 2/100 s at 10 fps
   const gifFps = 100 / Math.max(2, Math.ceil(100 / FPS));
-  const enc = {
+  const enc: Record<string, string[]> = {
     mp4: [
       '-vf',
       scale,
@@ -517,7 +523,7 @@ try {
       '-loop',
       '0',
     ],
-  }[format];
+  };
 
   mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
   execFileSync(
@@ -532,7 +538,7 @@ try {
       `${dir}/%05d.jpg`,
       '-frames:v',
       String(n),
-      ...enc,
+      ...(enc[format] ?? []),
       out,
     ],
     { stdio: 'inherit' },

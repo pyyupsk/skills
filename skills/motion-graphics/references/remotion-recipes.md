@@ -159,7 +159,7 @@ const beat = beatFrames(120, 30); // beat(1) = 15 frames
 // Scene starts on the downbeat of each bar: beat(0), beat(4), beat(8) ...
 ```
 
-`scripts/beatgrid.mjs --bpm 120 --fps 30 --bars 8 --offset 0.12` prints the frame numbers. The offset is the time of the first downbeat in the track. Align `<Sequence from={beat(4 * i)}>` to the music. For hits, put an SFX in `<Sequence from={beat(n)}>`. If the BPM is unknown, detect it offline (`aubio tempo`, `librosa.beat.beat_track`) or ask the user. Do not guess silently. Pick fps and BPM that divide well: at 30 fps, 90, 100, 120 and 150 BPM give whole-frame beats.
+`scripts/beatgrid.ts --bpm 120 --fps 30 --bars 8 --offset 0.12` prints the frame numbers. The offset is the time of the first downbeat in the track. Align `<Sequence from={beat(4 * i)}>` to the music. For hits, put an SFX in `<Sequence from={beat(n)}>`. If the BPM is unknown, detect it offline (`aubio tempo`, `librosa.beat.beat_track`) or ask the user. Do not guess silently. Pick fps and BPM that divide well: at 30 fps, 90, 100, 120 and 150 BPM give whole-frame beats.
 
 ## 5. Scenes, Series, TransitionSeries
 

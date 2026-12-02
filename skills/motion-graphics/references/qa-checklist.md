@@ -15,7 +15,7 @@ Run before presenting. Check actual output (stills/video), not just code. If you
 ## 1. Automated
 
 ```bash
-node scripts/lint_determinism.mjs src        # forbidden non-deterministic patterns
+node scripts/lint_determinism.ts src        # forbidden non-deterministic patterns
 npx tsc --noEmit                             # types
 npx remotion compositions                    # compositions register, durations sane
 ```

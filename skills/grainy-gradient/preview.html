@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- Look at the background on its own. Open with a query string, for example:
+     preview.html?c=3c8fd3,e0b07a,1d5f8a&seed=cover-1&w=1080&h=1350&anim=1
+     Add &fallback=1 to see the CSS/SVG fallback instead of the shader.
+     Serve the folder (python3 -m http.server) so the module import works. -->
+<style>
+  body {
+    margin: 0;
+    background: #000;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+  }
+  canvas,
+  .grain-fallback {
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+  /* the CSS/SVG fallback from SKILL.md */
+  .grain-fallback {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(70% 55% at 100% 0%, var(--c0), transparent),
+      radial-gradient(45% 35% at 95% 45%, var(--c1), transparent),
+      radial-gradient(65% 45% at 45% 105%, var(--c2), transparent), #050505;
+  }
+  .grain-fallback::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: screen;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { mountGrain, animate } from './grain.js';
+  const q = new URLSearchParams(location.search);
+  const c = document.getElementById('c');
+  const w = +(q.get('w') || 1920),
+    h = +(q.get('h') || 1080),
+    dpr = window.devicePixelRatio || 1;
+  const colors = (q.get('c') || '3c8fd3,e8801f,9aa6b2').split(',').map((x) => '#' + x);
+  let draw;
+  try {
+    if (q.get('fallback')) throw new Error('fallback forced');
+    c.width = w * dpr;
+    c.height = h * dpr;
+    c.style.width = w + 'px';
+    c.style.height = h + 'px';
+    draw = mountGrain(c, { colors, seed: q.get('seed') || 'preview' });
+  } catch (e) {
+    const d = document.createElement('div');
+    d.className = 'grain-fallback';
+    d.style.cssText = `width:${w}px;height:${h}px`;
+    ['--c0', '--c1', '--c2'].forEach((k, i) => d.style.setProperty(k, colors[i] ?? colors[1]));
+    c.replaceWith(d);
+  }
+  if (draw) q.get('anim') ? animate(c, draw) : draw(0.3);
+</script>

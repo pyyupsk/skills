@@ -1,0 +1,117 @@
+---
+name: grainy-gradient
+description: A dark grainy gradient background and the WebGL shader that draws it. A near-black ground, 2 or 3 soft fields of colour taken from the product or set by hand, edges dithered into sand instead of blurred, white grain over everything, and motion so slow it looks almost still. Includes a CSS/SVG fallback and a palette picker. Use when a cover, banner, hero, post, slide, thumbnail, social image or video needs a background, when the user says "grainy gradient", "grain gradient", "noise gradient", "พื้นหลังแบบ grain", or asks for a dark background that does not look like a stock gradient or AI.
+license: MIT
+compatibility: grain.js needs a browser with WebGL 1. palette.py needs Python 3 and Pillow.
+---
+
+# Grainy gradient
+
+A background, not a picture. It sits behind real work (a site, an app, a screenshot, a video) and makes that work look expensive.
+
+## What it looks like
+
+- Near black ground, `#050505`. Not navy, not charcoal, not a colour with black mixed in.
+- 2 or 3 large soft fields of colour. They sit near the edges and corners, and often run past them. The middle and the text stay dark.
+- The colours come from the product: its main brand colour, a light accent and a deep shade of the main colour. Or the user names them.
+- The edge of each field is sand. Each pixel turns on or off against a jittered threshold (a dither), so the falloff breaks into grains. Never a smooth blur.
+- White grain over the whole frame. It is a little stronger on the colour than on the black, like dust catching light. It also hides 8-bit banding, the visible steps a smooth dark gradient gets.
+- Motion is almost none. Each field moves about 0.4% of the frame over a 6 second loop. The grain changes every third frame, so the image feels alive like film, not frozen.
+- It loops with no visible jump: the last frame matches the first.
+
+The work in front of it is flat: a screenshot or a recording as a plain screen with a hairline and a soft shadow, no device frame, no mockup.
+
+## Taste rules
+
+These break the look. Do not offer them.
+
+- Smooth CSS gradients and mesh gradients without grain
+- A solid colour, or one radial glow on a flat colour
+- Smoke, domain-warped noise, metallic sheen, or any shader that moves fast
+- 3D device mockups (laptop, phone) around the screen
+- Purple by default, cream with terracotta, near-black with one acid accent
+- Pills, mono labels, middots (·), ALL CAPS eyebrows
+
+## How to make it
+
+Copy `grain.js` from this folder into the project. It is plain WebGL 1 with no dependencies.
+
+```js
+import { mountGrain, animate } from './grain.js';
+
+const draw = mountGrain(canvas, {
+  colors: ['#3c8fd3', '#e0b07a', '#1d5f8a'], // main, light accent, deep shade (6-digit hex)
+  seed: 'cover-1', // a different seed moves the fields
+  quiet: [[0, 0.04, 1, 0.16]], // where text sits (0..1, y down), up to 4 boxes
+});
+draw(0.3); // a still
+draw(frame / 360, frame); // frame by frame: a 6 s loop at 60 fps
+const stop = animate(canvas, draw); // a live page (see below)
+// on unmount: stop(); draw.destroy();
+```
+
+1. Pick the colours. If the user gives none, run `python3 palette.py <screenshot-or-logo>`. Line 1 is the hex values. The lines after it show OKLCH and which colours it lifted out of mud (lightness 0.45 to 0.75, chroma 0.08 or more). It drops a colour too close to one already picked. If it finds fewer than 3, add the rest by hand: a lighter or deeper shade of the main colour, apart in OKLCH lightness by 0.15 or more, or a hue 40 degrees or more away.
+2. Give each image its own seed, such as the file or composition id. The same seed always draws the same image.
+3. Mark every text block as a `quiet` box. The shader keeps the light out, with a soft edge. Text on a bright field is the most common failure.
+4. Check the text. Render the ground alone, measure the brightest spot behind each text block, and check contrast there. Large text needs 3:1. Use an off-white ink such as `#f4f3f1`, and the same colour at 56% for a softer note.
+5. Look at it. Serve this folder (`python3 -m http.server`) and open `preview.html?c=3c8fd3,e0b07a,1d5f8a&seed=x&w=1080&h=1350`. Add `&anim=1` to watch the loop, or `&fallback=1` to see the CSS fallback.
+
+## Live pages
+
+- `animate(canvas, draw)` plays the 6 second loop. It draws one still when the user sets `prefers-reduced-motion: reduce`. It pauses while the canvas is off screen. It keys frames to the clock, so a 120 Hz screen plays at the same speed as a 60 Hz one.
+- Resize: set `canvas.width` and `canvas.height` in device pixels, then draw. The shader reads the new size on the next draw. Setting the size clears the canvas, so draw in the same task:
+
+  ```js
+  new ResizeObserver(() => {
+    const r = Math.min(devicePixelRatio, 2); // cap: a 3x phone screen costs 2.25x the pixels for no visible gain
+    canvas.width = canvas.clientWidth * r;
+    canvas.height = canvas.clientHeight * r;
+    draw(0.3);
+  }).observe(canvas);
+  ```
+
+  Pass the same `dpr` to `mountGrain` so the grain keeps its size.
+
+- Mobile GPUs: one full-screen pass with no textures is cheap, but pixel count is the cost. Cap the ratio at 2, and on a large hero cap total pixels near 1920 x 1080 x 4.
+- A page builds a new WebGL context each time it mounts. Browsers keep only about 16 live contexts, so call `draw.destroy()` on unmount.
+
+## CSS fallback
+
+`mountGrain` throws when WebGL is missing. Catch it and use this. It has grain and fields, but smooth edges, not sand, and no motion. Set `--c0`, `--c1`, `--c2` to the three colours.
+
+```css
+.grain-fallback {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 55% at 100% 0%, var(--c0), transparent),
+    radial-gradient(45% 35% at 95% 45%, var(--c1), transparent),
+    radial-gradient(65% 45% at 45% 105%, var(--c2), transparent), #050505;
+}
+.grain-fallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  /* feTurbulence noise, turned into sparse white specks by feColorMatrix */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 3 0 0 0 -1.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+```
+
+Move the gradient centres to suit the layout. Keep the middle and the text dark.
+
+## Renders and video
+
+- Size the canvas in device pixels (CSS size times the render scale) and pass `dpr`. The grain then keeps its size at any scale, and a 2x render stays sharp.
+- Draw synchronously each frame, before the frame is captured. In Remotion, mount once in a `useLayoutEffect` keyed on the options, call `draw(frame / durationInFrames, frame)` in `useLayoutEffect`, and call `draw.destroy()` in the cleanup.
+- Headless Chrome needs a GL backend for WebGL. With no GPU (CI, servers, Lambda) use SwiftShader through ANGLE: in Remotion, `--gl=swangle` or `chromiumOptions: { gl: 'swangle' }`. In Playwright or Puppeteer, launch with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+- The shader uses `preserveDrawingBuffer: true` so screenshots and frame capture see the image.
+- Grain is costly to encode, because noise does not compress. A 6 second 2160 x 2700 loop is 40 to 100 MB in H.264 at `-crf 20`. With x264, add `-tune grain` so the encoder keeps the grain instead of smearing it, and raise the crf if the file must be smaller. AV1 film grain synthesis (`--film-grain` in SVT-AV1) cuts size a lot, but it removes this grain and adds its own, so the look changes. Use it only when size matters more than the exact grain.
+- Platforms re-encode uploads and smear fine grain. Check the uploaded result, not only the local file.
+- Platforms crop. A banner often shows only a middle band of its file on a phone. Keep text and the main work inside the part that shows.
+
+## References
+
+Paper Shaders `GrainGradient` (shaders.paper.design) is a similar effect with more shapes. Use it when the project already depends on React and wants presets more than this exact look.

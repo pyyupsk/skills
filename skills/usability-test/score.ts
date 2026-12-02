@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 
 type Result = { task: number; success: boolean; seconds?: number; seq?: number; stuck?: string };

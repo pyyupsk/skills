@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // usage: node contrast.ts [contrast.json]
 import { readFileSync } from 'node:fs';
 

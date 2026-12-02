@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 
 import { fade, fmt, over, parseAlpha, ratio, roles, type RGB } from './contrast.ts';

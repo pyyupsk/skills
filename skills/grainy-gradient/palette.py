@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Pick colours for a grainy gradient from an image (a screenshot, a logo, a product photo).
 
 usage: python3 palette.py <image> [count=3]
@@ -77,6 +76,9 @@ def _selfcheck():
 
 _selfcheck()
 
+
+if len(sys.argv) < 2:
+    sys.exit("usage: python3 palette.py <image> [count=3]")
 
 path = sys.argv[1]
 count = int(sys.argv[2]) if len(sys.argv) > 2 else 3

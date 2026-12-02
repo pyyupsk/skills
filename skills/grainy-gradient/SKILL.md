@@ -2,7 +2,7 @@
 name: grainy-gradient
 description: A dark grainy gradient background and the WebGL shader that draws it. A near-black ground, 2 or 3 soft fields of colour taken from the product or set by hand, edges dithered into sand instead of blurred, white grain over everything, and motion so slow it looks almost still. Includes a CSS/SVG fallback and a palette picker. Use when a cover, banner, hero, post, slide, thumbnail, social image or video needs a background, when the user says "grainy gradient", "grain gradient", "noise gradient", "พื้นหลังแบบ grain", or asks for a dark background that does not look like a stock gradient or AI.
 license: MIT
-compatibility: grain.js needs a browser with WebGL 1. palette.py needs Python 3 and Pillow.
+compatibility: grain.js needs a browser with WebGL 1. palette.py needs Python 3 (`python3`, or `py` on Windows) and Pillow.
 ---
 
 # Grainy gradient

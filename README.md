@@ -6,27 +6,29 @@
 [![Node](https://img.shields.io/badge/Node-%3E%3D24.3-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Agent skills for design, motion, video, usability testing and debugging. They work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode and other agents that read the Agent Skills format.
+Agent skills for design, motion, video, shipping code and usability testing. They work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode and other agents that read the Agent Skills format.
 
 [📘 Agent Skills spec](https://agentskills.io/specification) · [🌐 Website](https://fasu.dev)
 
 ## Features
 
-- 🧩 7 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🧩 11 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
 - 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
 - 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
 - 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
 - 📼 A site recorder that scrolls a live page frame by frame on virtual time, so the video never stutters
+- 🚢 Small working commits, safe npm releases and a public AI demo that nobody can drain
 - 🧪 Every script is TypeScript, runs on Node with no build step, and is tested in CI
 
 ## Skills
 
 ### Design
 
-| Skill                                               | What it does                                                                     | Needs                   |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------- |
-| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images   | Node, ffmpeg for images |
-| [`grainy-gradient`](skills/grainy-gradient)         | A near-black background with soft fields of colour and white grain, almost still | WebGL, Node and ffmpeg  |
+| Skill                                               | What it does                                                                                    | Needs                   |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
+| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                  | Node, ffmpeg for images |
+| [`grainy-gradient`](skills/grainy-gradient)         | A near-black background with soft fields of colour and white grain, almost still                | WebGL, Node and ffmpeg  |
+| [`tailwind-rules`](skills/tailwind-rules)           | Tailwind v4 classes the design-system way: tokens, variants, no raw colours or arbitrary values | Nothing                 |
 
 ### Motion and video
 
@@ -36,12 +38,20 @@ Agent skills for design, motion, video, usability testing and debugging. They wo
 | [`motion-graphics`](skills/motion-graphics) | Plans and builds videos in Remotion: brief, motion system, storyboard, build, QA    | Remotion, Node           |
 | [`site-recorder`](skills/site-recorder)     | Records a website into mp4, webm or gif with a smooth scroll of your choice         | Node, Playwright, ffmpeg |
 
-### Research and debugging
+### Shipping code
 
-| Skill                                     | What it does                                                                      | Needs   |
-| ----------------------------------------- | --------------------------------------------------------------------------------- | ------- |
-| [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals | Node    |
-| [`debugging`](skills/debugging)           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once        | Nothing |
+| Skill                                                     | What it does                                                                                    | Needs               |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------- |
+| [`vertical-commits`](skills/vertical-commits)             | Plans work as a table of small commits, each one a working slice a user can try                 | Git                 |
+| [`npm-release`](skills/npm-release)                       | Releases an npm package from GitHub Actions with trusted publishing, provenance and a changelog | npm 11.5.1+, GitHub |
+| [`llm-endpoint-hardening`](skills/llm-endpoint-hardening) | Keeps a public AI demo from leaking its key or running up the bill                              | Nothing             |
+| [`debugging`](skills/debugging)                           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once                      | Nothing             |
+
+### Research
+
+| Skill                                     | What it does                                                                      | Needs |
+| ----------------------------------------- | --------------------------------------------------------------------------------- | ----- |
+| [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals | Node  |
 
 Node means Node.js 24.3 or later, which runs the `.ts` scripts directly. Bun works too.
 

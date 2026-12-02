@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pyyupsk",
   "version": "0.1.0",
-  "description": "Agent skills for design, motion, video, usability testing and debugging",
+  "description": "Agent skills for design, motion, video, shipping code and usability testing",
   "author": {
     "name": "Pongsakorn Thipayanate",
     "url": "https://github.com/pyyupsk"

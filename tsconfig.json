@@ -13,7 +13,8 @@
     "types": ["node"],
     "noUncheckedIndexedAccess": true,
     "noFallthroughCasesInSwitch": true,
-    "noImplicitOverride": true
+    "noImplicitOverride": true,
+    "jsx": "react-jsx"
   },
-  "include": ["skills/**/*.ts"]
+  "include": ["skills/**/*.ts", "skills/**/*.tsx"]
 }

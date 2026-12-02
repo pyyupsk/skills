@@ -11,9 +11,12 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2008",
+    "react": "^19.3.1",
+    "remotion": "^4.0.548",
     "typescript": "^7.0.2"
   },
   "engines": {

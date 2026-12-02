@@ -66,6 +66,12 @@
         "no-console": "off",
         "no-await-in-loop": "off"
       }
+    },
+    {
+      "files": ["**/*.test.ts"],
+      "rules": {
+        "typescript/no-floating-promises": "off"
+      }
     }
   ],
   "jsPlugins": ["./tools/oxlint/spacing.js"]

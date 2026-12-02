@@ -35,7 +35,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 // a Fail ends the run with a plain message, after the finally block closes the browser and removes the frames
-class Fail extends Error { }
+class Fail extends Error {}
 
 const fail = (msg) => {
   throw new Fail(msg);

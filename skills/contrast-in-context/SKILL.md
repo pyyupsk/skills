@@ -18,42 +18,66 @@ The two scripts sit in this skill folder. `${CLAUDE_SKILL_DIR}` is that folder. 
 2. For each place, write down the surface under it (page, card, tinted banner, selected row) and the colors next to it (body text beside a link, rows beside a selected row).
 3. Pick the role of the color in that place:
 
-| Role             | Use for                                                 | Pass when                                                   | Source                 |
-| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------- | ---------------------- |
-| `text`           | Body text, placeholders, text shown on hover            | 4.5:1 on the surface                                        | WCAG 1.4.3 AA          |
-| `large-text`     | Text 24px and up, or 18.66px bold and up                | 3:1 on the surface                                          | 1.4.3 AA               |
-| `text-aaa`       | Body text, enhanced level                               | 7:1 on the surface                                          | 1.4.6 AAA              |
-| `large-text-aaa` | Large text, enhanced level                              | 4.5:1 on the surface                                        | 1.4.6 AAA              |
-| `icon`           | Icon, chart line, input border, checkbox, toggle state  | 3:1 on the surface                                          | 1.4.11 AA              |
-| `link`           | Link that only color separates from body text           | 4.5:1 on the surface and 3:1 against the text (`neighbors`) | technique G183         |
-| `focus`          | Focus ring                                              | 3:1 on the surface and 3:1 against the unfocused color of the same pixels (`neighbors`) | 1.4.11 AA, 2.4.13 AAA |
-| `boundary`       | Edge of a non-interactive shape, such as a label pill   | 2:1 on the surface                                          | house rule             |
-| `standout`       | Must lead the eye                                       | 3:1 on the surface and louder than each neighbor            | house rule             |
-| `distinct`       | A state that must differ from its neighbors             | 1.3:1 against each neighbor                                 | house rule, 1.4.1      |
+   | Role             | Use for                                                | Pass when                                                                               | Source                |
+   | ---------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------- | --------------------- |
+   | `text`           | Body text, placeholders, text shown on hover           | 4.5:1 on the surface                                                                    | WCAG 1.4.3 AA         |
+   | `large-text`     | Text 24px and up, or 18.66px bold and up               | 3:1 on the surface                                                                      | 1.4.3 AA              |
+   | `text-aaa`       | Body text, enhanced level                              | 7:1 on the surface                                                                      | 1.4.6 AAA             |
+   | `large-text-aaa` | Large text, enhanced level                             | 4.5:1 on the surface                                                                    | 1.4.6 AAA             |
+   | `icon`           | Icon, chart line, input border, checkbox, toggle state | 3:1 on the surface                                                                      | 1.4.11 AA             |
+   | `link`           | Link that only color separates from body text          | 4.5:1 on the surface and 3:1 against the text (`neighbors`)                             | technique G183        |
+   | `focus`          | Focus ring                                             | 3:1 on the surface and 3:1 against the unfocused color of the same pixels (`neighbors`) | 1.4.11 AA, 2.4.13 AAA |
+   | `boundary`       | Edge of a non-interactive shape, such as a label pill  | 2:1 on the surface                                                                      | house rule            |
+   | `standout`       | Must lead the eye                                      | 3:1 on the surface and louder than each neighbor                                        | house rule            |
+   | `distinct`       | A state that must differ from its neighbors            | 1.3:1 against each neighbor                                                             | house rule, 1.4.1     |
 
    If the color does not need to stand out, the surface check is enough. `link`, `focus` and `distinct` fail without `neighbors`.
 
-1. Write a spec file with every theme and run the script. A theme lists its tokens. A tint is `{ "mix": "warning", "over": "background", "alpha": 0.1 }`, which matches Tailwind `bg-warning/10`. A token with its own alpha (`oklch(1 0 0 / 10%)`) is laid over the check's surface before it is measured.
+4. Write a spec file with every theme and run the script. A theme lists its tokens. A tint is `{ "mix": "warning", "over": "background", "alpha": 0.1 }`, which matches Tailwind `bg-warning/10`. A token with its own alpha (`oklch(1 0 0 / 10%)`) is laid over the check's surface before it is measured.
 
-```json
-{
-  "themes": {
-    "light": { "background": "#ffffff", "fg": "#171717", "link": "#2563eb", "ring": "oklch(0.55 0.2 260)", "border": "oklch(0 0 0 / 10%)" },
-    "dark": { "background": "#0a0a0a", "fg": "#fafafa", "link": "#60a5fa", "ring": "#737373", "border": "oklch(1 0 0 / 10%)" }
-  },
-  "checks": [
-    { "name": "Inline link", "color": "link", "surface": "background", "neighbors": ["fg"], "role": "link" },
-    { "name": "Focus ring", "color": "ring", "surface": "background", "neighbors": ["background"], "role": "focus" },
-    { "name": "Input border", "color": "border", "surface": "background", "role": "icon" }
-  ]
-}
-```
+   ```json
+   {
+     "themes": {
+       "light": {
+         "background": "#ffffff",
+         "fg": "#171717",
+         "link": "#2563eb",
+         "ring": "oklch(0.55 0.2 260)",
+         "border": "oklch(0 0 0 / 10%)"
+       },
+       "dark": {
+         "background": "#0a0a0a",
+         "fg": "#fafafa",
+         "link": "#60a5fa",
+         "ring": "#737373",
+         "border": "oklch(1 0 0 / 10%)"
+       }
+     },
+     "checks": [
+       {
+         "name": "Inline link",
+         "color": "link",
+         "surface": "background",
+         "neighbors": ["fg"],
+         "role": "link"
+       },
+       {
+         "name": "Focus ring",
+         "color": "ring",
+         "surface": "background",
+         "neighbors": ["background"],
+         "role": "focus"
+       },
+       { "name": "Input border", "color": "border", "surface": "background", "role": "icon" }
+     ]
+   }
+   ```
 
-```sh
-node "${CLAUDE_SKILL_DIR}/contrast.ts" path/to/contrast.json
-```
+   ```sh
+   node "${CLAUDE_SKILL_DIR}/contrast.ts" path/to/contrast.json
+   ```
 
-1. Fix each `FAIL` by changing the token lightness, not by adding a one-off class. Run the script again for every theme.
+5. Fix each `FAIL` by changing the token lightness, not by adding a one-off class. Run the script again for every theme.
 
 ## Text over an image
 
@@ -63,22 +87,23 @@ A photo, a screenshot, a video frame, a gradient or a shader has no single surfa
 2. Find each text block. Give a box in pixels or in fractions of the image (`x0,y0,x1,y1`, y down). Or give a mask: an image the same size, white where text sits.
 3. Run the script with each text color. Write a faded color as `color@alpha`, the way CSS `opacity` lays it over the ground. Colors take the same formats as the spec file.
 
-```sh
-node "${CLAUDE_SKILL_DIR}/image.ts" ground.png \
-  --text ink=#f4f3f1 --text note=#f4f3f1@0.56 \
-  --box 0,0.04,1,0.16 --box 120,240,700,900 --role large-text
-```
+   ```sh
+   node "${CLAUDE_SKILL_DIR}/image.ts" ground.png \
+     --text ink=#f4f3f1 --text note=#f4f3f1@0.56 \
+     --box 0,0.04,1,0.16 --box 120,240,700,900 --role large-text
+   ```
 
-The script measures the ratio at every pixel in the box and reports the 5th-percentile ratio, so 95% of the pixels must pass. Light text meets its brightest patch and dark text its darkest patch. A few grain pixels do not decide the result, but a bright field under part of the text does. Change the share with `--percentile`.
+   The script measures the ratio at every pixel in the box and reports the 5th-percentile ratio, so 95% of the pixels must pass. Light text meets its brightest patch and dark text its darkest patch. A few grain pixels do not decide the result, but a bright field under part of the text does. Change the share with `--percentile`.
 
-1. If a box fails, fix it in this order:
+4. If a box fails, fix it in this order:
    1. Move the busy or bright part away from the text, or move the text to a calm part of the image.
    2. Add a scrim: a dark gradient behind the text, or a box at 50% black or more. A 30% box often fails even 3:1 on a sky.
    3. Blur the image behind the text.
    4. Add a text shadow or outline. A thin outline counts as part of the letter. A wide halo counts as the surface. Render it into the ground and measure again.
 
    Lightening the text cannot help when the text is already near white.
-2. For a video, pass `--at <seconds>` to read that frame. Check the frames where the ground is brightest behind the text, not only the first frame. For many frames or renders, loop: render each ground and mask, then run `image.ts` on each pair. Test the worst image a template takes, not only the sample one.
+
+5. For a video, pass `--at <seconds>` to read that frame. Check the frames where the ground is brightest behind the text, not only the first frame. For many frames or renders, loop: render each ground and mask, then run `image.ts` on each pair. Test the worst image a template takes, not only the sample one.
 
 ## Rules
 

@@ -2,7 +2,7 @@
 name: motion-graphics
 description: Build motion graphics and animated videos with code, Remotion-first (React, TypeScript, frame-deterministic render to MP4/WebM/still). Runs a gated pipeline - brief, motion design system, beat-sheet/storyboard, build, audio sync, QA, render. Use whenever the user wants a promo, launch film, explainer, kinetic typography, logo reveal, lower thirds, data/chart animation, YouTube intro, captioned reel, product UI animation, loop/GIF, or any "make a video/animation/motion piece" request, even if they never say "motion graphics" or "Remotion". Also use to extract a reusable motion design system from a reference video, to write a timestamped prompt for a video model (Seedance, Higgsfield, Veo, Kling), or to turn an existing page, article, transcript or README into an animated video. Pair with the official Remotion agent skills for API details.
 license: MIT
-compatibility: Built for Remotion 4.0.400 or later and React. The scripts need Node.js 24.2 or later (it runs .ts files directly), or Bun.
+compatibility: Built for Remotion 4.0.400 or later and React. The scripts need Node.js 24.3 or later (it runs .ts files directly), or Bun.
 ---
 
 # Motion Graphics (Remotion-first)

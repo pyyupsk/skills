@@ -2,7 +2,7 @@
 name: site-recorder
 description: Record a live website into a smooth mp4, webm or gif (and stills), frame by frame on virtual time, with a chosen scroll - down and back for a seamless loop, all the way to the bottom, to one point, no scroll, or custom steps. Use when a promo, a portfolio post, a store listing, a demo, a README gif or a Remotion composition needs real footage of a site, when the user says "อัดเว็บ", "record the site", "screen recording of the website", "scroll video", or when a normal screen recording stutters or races ahead of the page.
 license: MIT
-compatibility: Requires Node.js 24.2 or later (it runs .ts files directly) or Bun, Playwright with Chromium installed in the project you run it from, and ffmpeg on the PATH.
+compatibility: Requires Node.js 24.3 or later (it runs .ts files directly) or Bun, Playwright with Chromium installed in the project you run it from, and ffmpeg on the PATH.
 ---
 
 # Site recorder

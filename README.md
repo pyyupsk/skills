@@ -3,7 +3,7 @@
 [![CI](https://github.com/pyyupsk/skills/actions/workflows/ci.yml/badge.svg)](https://github.com/pyyupsk/skills/actions/workflows/ci.yml)
 [![Agent Skills](https://img.shields.io/badge/Agent_Skills-spec-d97757)](https://agentskills.io/specification)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Node](https://img.shields.io/badge/Node-%3E%3D24.2-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Node](https://img.shields.io/badge/Node-%3E%3D24.3-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Agent skills for design, motion, video, usability testing and debugging. They work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode and other agents that read the Agent Skills format.
@@ -43,7 +43,7 @@ Agent skills for design, motion, video, usability testing and debugging. They wo
 | [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals | Node    |
 | [`debugging`](skills/debugging)           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once        | Nothing |
 
-Node means Node.js 24.2 or later, which runs the `.ts` scripts directly. Bun works too.
+Node means Node.js 24.3 or later, which runs the `.ts` scripts directly. Bun works too.
 
 ## Quick start
 
@@ -81,7 +81,7 @@ claude plugin update pyyupsk@pyyupsk
 
 ## Development
 
-You need Bun and Node 24.2 or later.
+You need Bun and Node 24.3 or later.
 
 ```sh
 bun install

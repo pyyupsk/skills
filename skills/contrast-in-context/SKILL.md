@@ -2,7 +2,7 @@
 name: contrast-in-context
 description: Measure color contrast where a color is really used, against every surface it sits on and the colors next to it, not only against one background. Also measures text that sits on a photo, a screenshot, a video frame, a gradient or a shader, where the surface is not one color. Use when choosing or changing a design token, a dark theme, a border, a badge, a button, a link color, a focus ring, a selected state or a tint, when text goes over an image or a background graphic, when the user says a color or text "does not stand out", "looks invisible" or "hard to see", or before adding a color to a design system.
 license: MIT
-compatibility: Requires Node.js 24.2 or later (it runs .ts files directly), or Bun. image.ts also requires ffmpeg on the PATH.
+compatibility: Requires Node.js 24.3 or later (it runs .ts files directly), or Bun. image.ts also requires ffmpeg on the PATH.
 allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/contrast.ts" *), Bash(node "${CLAUDE_SKILL_DIR}/image.ts" *)
 ---
 

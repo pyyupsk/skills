@@ -2,7 +2,7 @@
 name: usability-test
 description: Plan, run and score a small usability test with real people, so a design decision rests on what users did, not on how the screen looks. Use when the user asks if a page or flow is easy to use, wants to test a UI with users, customers, friends or an online community, asks "user งงไหม", "ใช้ง่ายไหม", "ทดสอบกับคนจริง", wants task success rate, time on task, SEQ or SUS, first-click testing, or wants to compare two designs. Not for code review or a visual critique without users.
 license: MIT
-compatibility: score.ts needs Node.js 24.2 or later (it runs .ts files directly), or Bun.
+compatibility: score.ts needs Node.js 24.3 or later (it runs .ts files directly), or Bun.
 ---
 
 # Usability test

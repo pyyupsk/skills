@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "pyyupsk",
+  "version": "0.1.0",
+  "description": "Agent skills for design, motion, video and debugging work",
+  "author": {
+    "name": "Pongsakorn Thipayanate",
+    "url": "https://github.com/pyyupsk"
+  },
+  "homepage": "https://github.com/pyyupsk/skills",
+  "repository": "https://github.com/pyyupsk/skills",
+  "license": "MIT",
+  "keywords": ["agent-skills", "claude-code", "design", "motion", "remotion", "debugging"]
+}

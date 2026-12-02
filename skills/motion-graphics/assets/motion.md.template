@@ -1,0 +1,34 @@
+# {System Name} motion system
+version: 1 | fps: 30 | source: {reference URL/file or preset name}
+
+## Principles
+1. {Arrival rule with numbers}
+2. {Settle rule: spring.settle ...}
+3. {Text rule: unit, stagger, mask}
+4. {Easing rule: which curve for which job}
+5. {Transition rule: allowed types, durations, never-repeat}
+6. {Camera rule}
+7. {Rhythm rule: bpm, beat length, hold ratio, cut cadence, energy arc}
+8. {Motif rule}
+
+## Forbidden
+- plain fades as entrances
+- linear easing except marquees/loops
+- {more}
+
+## Look
+palette: bg / ink / accent / accent2 / mute (hex)
+type: display / body / mono (family, weight, tracking)
+texture: {grain, glow, shadow}
+
+## Sound hooks
+{what gets whoosh/impact/tick/riser}
+
+## Tokens
+see src/motion/tokens.ts (single source of truth)
+
+## Verified by
+src/motion/SystemDemo.tsx (renders each rule in isolation)
+
+## Changelog
+- v1: initial

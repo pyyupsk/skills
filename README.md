@@ -12,7 +12,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ## Features
 
-- 🧩 11 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🧩 12 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
 - 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
 - 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
 - 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
@@ -24,11 +24,12 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ### Design
 
-| Skill                                               | What it does                                                                                    | Needs                   |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------- |
-| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                  | Node, ffmpeg for images |
-| [`grainy-gradient`](skills/grainy-gradient)         | A near-black background with soft fields of colour and white grain, almost still                | WebGL, Node and ffmpeg  |
-| [`tailwind-rules`](skills/tailwind-rules)           | Tailwind v4 classes the design-system way: tokens, variants, no raw colours or arbitrary values | Nothing                 |
+| Skill                                               | What it does                                                                                    | Needs                                            |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                  | Node, ffmpeg for images                          |
+| [`design-director`](skills/design-director)         | Turns a web design brief into a working interface with desktop and mobile review                | Node, Playwright and Chromium for browser checks |
+| [`grainy-gradient`](skills/grainy-gradient)         | A near-black background with soft fields of colour and white grain, almost still                | WebGL, Node and ffmpeg                           |
+| [`tailwind-rules`](skills/tailwind-rules)           | Tailwind v4 classes the design-system way: tokens, variants, no raw colours or arbitrary values | Nothing                                          |
 
 ### Motion and video
 
@@ -70,6 +71,18 @@ As a Claude Code plugin:
 claude plugin marketplace add pyyupsk/skills
 claude plugin install pyyupsk@pyyupsk
 ```
+
+### Start with Design Director
+
+Install only this skill with `npx skills add pyyupsk/skills --skill design-director`. If you have a local copy, point your agent to [its instructions](skills/design-director/SKILL.md). Ask it to improve a specific page and name the action people should be able to complete. For example, “Improve the signup page on desktop and mobile. Keep the signup flow working and show me matching before-and-after views.”
+
+The skill includes a fictional landing page you can use to try the workflow. For the bundled browser check, use Node 24.3 or later, Playwright and Chromium. If your project has no Playwright setup, run `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium` in a scratch directory. Run the example from that directory so the script can resolve Playwright. Set `skill_dir` to the absolute path of the installed `design-director` directory.
+
+```sh
+node "$skill_dir/scripts/check.ts" "$skill_dir/assets/landing.html" ./baseline 'Start a draft' '[data-draft]'
+```
+
+The check captures desktop and mobile baseline images and confirms that **Start a draft** opens the draft in both views. After editing a copy of the fixture, repeat the check for the revised HTML with `./revised` as the output directory. Pair the captures with `node "$skill_dir/scripts/compare.ts" ./baseline ./revised ./comparison.html`.
 
 ## Usage
 

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Review Inbox</title>
+    <title>Exhibition checklist</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -75,7 +75,7 @@
         overflow-wrap: anywhere;
       }
 
-      .repo {
+      .reference {
         margin: 0.35rem 0 0;
         color: var(--muted-foreground);
         font:
@@ -128,21 +128,23 @@
   </head>
   <body>
     <main>
-      <h1>Review Inbox</h1>
-      <section class="inbox" aria-label="Needs review">
+      <h1>Exhibition checklist</h1>
+      <section class="inbox" aria-label="Exhibition tasks">
         <article class="row">
           <div>
             <h2 class="title">
-              Keep review comments attached to the right draft when a new version is uploaded
+              Confirm the large-print gallery labels before the travelling exhibition opens
             </h2>
-            <p class="repo">acme-studio/catalogue-review-workflow-ui #418</p>
+            <p class="reference">spring-exhibition/large-print-gallery-labels #418</p>
           </div>
-          <span class="status">Changes requested</span>
-          <button type="button" aria-controls="detail" aria-expanded="false">Open issue</button>
+          <span class="status">Awaiting confirmation</span>
+          <button type="button" aria-controls="detail" aria-expanded="false">View task</button>
         </article>
         <section id="detail" data-detail hidden>
-          <h2 tabindex="-1">Issue #418</h2>
-          <p>Two comments need a reply before the catalogue can be approved.</p>
+          <h2 tabindex="-1">Task #418</h2>
+          <p>
+            Check the label text against the loan records for the two objects in the west gallery.
+          </p>
         </section>
       </section>
     </main>

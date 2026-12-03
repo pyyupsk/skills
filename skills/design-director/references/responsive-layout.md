@@ -4,7 +4,7 @@ Use this when a page or component needs to work across widths, themes, content l
 
 ## Choose what fits and what can yield
 
-List the information needed to act before arranging the layout. For an inbox row, the title and status usually carry the decision. Age and repository identify its context. Give essential text room to wrap. Reserve fixed space for comparable values when it helps, and truncate secondary identifiers only if the full value can be reached. Test long titles, long tokens, and empty and selected states. Swap out repeated demo strings for realistic lengths before fixing breakpoints.
+List the information needed to act before arranging the layout. For a task row, the title and status usually carry the decision. A date or reference can provide context. Give essential text room to wrap. Reserve fixed space for comparable values when it helps, and truncate secondary identifiers only if the full value can be reached. Test long titles, long tokens, and empty and selected states. Swap out repeated demo strings for realistic lengths before fixing breakpoints.
 
 Use viewport queries for the page shell and container queries for a component whose available space can change independently of the viewport. Use intrinsic Grid or Flexbox sizing first when the same layout can reflow on its own. Give flexible tracks a shrinkable minimum, such as `minmax(0, 1fr)` or `min-width: 0`, and handle long unbroken values deliberately. Set a readable narrow layout in base CSS, then enhance where the feature is supported. Check browser targets before using newer APIs. [Chrome responsive design](https://developer.chrome.com/docs/modern-web-guidance/guides/css/responsive-design) · [Chrome CSS layout](https://developer.chrome.com/docs/modern-web-guidance/guides/css/css-layout) · [Baseline](https://web.dev/baseline)
 
@@ -25,12 +25,12 @@ In Tailwind v4, reuse theme utilities, static class strings, and shared variants
 3. Measure foreground contrast on each effective surface. Resolve any alpha against the pixels below before comparing. On gradients, images, or animated surfaces, measure the weakest relevant region or frame. Normal text needs 4.5:1 and large text 3:1 for WCAG AA. Required non-text UI indicators need 3:1 against adjacent colors where WCAG 1.4.11 applies. Preserve status text or another cue where color alone would conceal meaning. [WCAG text contrast](https://www.w3.org/TR/WCAG22/#contrast-minimum) · [WCAG non-text contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast)
 4. Report the worst measured pair and state, what was visually inspected, and which browsers ran. Browser support data guides the choice of implementation. It does not replace running the browsers required by the project.
 
-## Try on a local inbox
+## Try on an exhibition checklist
 
-The fixture deliberately carries a long title, a long repository identifier, a status, and a real **Open issue** action. Its row can expand in a wide container and wrap in a narrow one. The base layout also works in an engine without container queries.
+The fixture deliberately carries a long title, a long task reference, a status, and a real **View task** action. Its row can expand in a wide container and wrap in a narrow one. The base layout also works in an engine without container queries.
 
 ```sh
-node <skill-dir>/scripts/check.ts <skill-dir>/assets/inbox.html .design-check/inbox "Open issue" "[data-detail]" --layout
+node <skill-dir>/scripts/check.ts <skill-dir>/assets/inbox.html .design-check/inbox "View task" "[data-detail]" --layout
 ```
 
 `--layout` takes six stills and runs the action checks in both color schemes. The checker verifies page overflow, uncaught page errors, and whether the action reveals the expected result. Inspect the images and measure contrast separately. If a website forces a theme of its own, use its real theme controls for comparison, since a system color preference alone may not change it.

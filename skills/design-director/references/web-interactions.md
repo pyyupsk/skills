@@ -21,7 +21,7 @@ Test each trigger with Tab, activation keys, Escape, and pointer or touch. For m
 
 ## Try a split Markdown control
 
-Open [the Markdown fixture](../assets/markdown-actions.html). It uses a native dialog and a disclosure with normal Tab order.
+Open [the Markdown fixture](../assets/markdown-actions.html). It exports a fictional trail inspection as Markdown and uses a native dialog and a disclosure with normal Tab order.
 
 1. Tab to **Markdown** and press Enter. Focus moves inside the preview. Press Escape and confirm focus returns to **Markdown**.
 2. Tab to **Markdown actions** and open it. Tab to **Copy Markdown** or **Export Markdown**. Press Escape to close it and return to the disclosure. Verify Copy status and the downloaded file when testing the commands.

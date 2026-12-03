@@ -33,6 +33,8 @@ Use the project's existing tokens and accessible primitives. Connect the primary
 
 ## 4. Verify and iterate
 
+Follow the [design review workflow](references/design-review.md) to compare matched captures, request independent visual feedback, and report browser results.
+
 Use the host browser tools when available. For a repeatable still and primary-action check, run the bundled script with Node 24.3+, Playwright, and Chromium. Playwright may resolve from the current workspace or the script's installation. The script opens a fresh browser context for each viewport. Use the host browser for pages that require an existing signed-in session.
 
 ```sh

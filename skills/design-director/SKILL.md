@@ -16,6 +16,8 @@ Take a web interface from the user's brief to a working, verified design. Use th
 
 ## 2. Choose a direction
 
+For reference-led work, follow [the evidence-to-brief workflow](references/brief.md). Start with the user’s sources and consult the [reference library](references/reference-library.md) for closely related patterns.
+
 Describe what the user should notice first, what proves the product claim, and what they can do next. If the brief leaves room for exploration, compare two viable treatments of the same content and pick the one with the clearest task and strongest fit.
 
 - **Landing pages:** show the product, work, or service with evidence specific to it. Keep the primary action close to the claim it fulfills.

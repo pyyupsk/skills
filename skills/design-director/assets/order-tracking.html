@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Follow an order from dispatch to delivery</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --background: #101513;
+        --foreground: #eef4ee;
+        --muted-foreground: #b0c1b6;
+        --card: #19231e;
+        --card-foreground: var(--foreground);
+        --primary: #d3ebd8;
+        --primary-foreground: #15251b;
+        --border: #53675a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          1rem / 1.5 system-ui,
+          sans-serif;
+      }
+
+      main {
+        width: min(100% - 2rem, 60rem);
+        margin: clamp(2rem, 8vw, 6rem) auto;
+      }
+
+      h1 {
+        max-width: 17ch;
+        margin: 0;
+        font-size: clamp(2.25rem, 7vw, 5rem);
+        line-height: 1;
+        letter-spacing: -0.05em;
+        text-wrap: balance;
+      }
+
+      .intro {
+        max-width: 40ch;
+        margin: 1rem 0 2rem;
+        color: var(--muted-foreground);
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(2rem, 0.35fr) minmax(0, 1.3fr);
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .card {
+        min-height: 10rem;
+        padding: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 0.8rem;
+        background: var(--card);
+        color: var(--card-foreground);
+      }
+
+      h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+      }
+
+      .steps {
+        display: grid;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style-position: inside;
+      }
+
+      .steps li {
+        padding: 0.2rem 0.4rem;
+        border-radius: 0.25rem;
+        color: var(--muted-foreground);
+      }
+
+      .tracking p {
+        margin: 0.35rem 0 0;
+        color: var(--muted-foreground);
+        overflow-wrap: anywhere;
+      }
+
+      .tracking strong {
+        display: block;
+      }
+
+      .steps [data-active] {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+
+      .tracking[data-arrived] {
+        border-color: var(--primary);
+      }
+
+      .track {
+        position: relative;
+        height: 2px;
+        background: var(--border);
+      }
+
+      .signal {
+        position: absolute;
+        inset: 0;
+        background: var(--primary);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        color: var(--muted-foreground);
+      }
+
+      .controls p {
+        margin: 0;
+      }
+
+      button {
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 36rem) {
+        .flow {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+
+        .card {
+          min-height: 0;
+        }
+
+        .track {
+          width: 2px;
+          height: 1.65rem;
+          margin-inline: auto;
+        }
+
+        .signal {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Follow an order from dispatch to delivery</h1>
+      <p class="intro">Play a sample order to see how the tracking summary changes at each step.</p>
+      <section class="flow" aria-label="Sample order tracking">
+        <div class="card">
+          <h2>Delivery steps</h2>
+          <ol class="steps">
+            <li aria-current="step">Order confirmed</li>
+            <li>On the way</li>
+            <li>Delivered</li>
+          </ol>
+        </div>
+        <div class="track" aria-hidden="true"><span class="signal"></span></div>
+        <div class="card tracking">
+          <h2>Order #1042</h2>
+          <strong>Order confirmed</strong>
+          <p>The shop is preparing the parcel.</p>
+        </div>
+      </section>
+      <div class="controls">
+        <button type="button">Play demo</button>
+        <p role="status" hidden>Reduce Motion is on. The current order status is shown above.</p>
+      </div>
+    </main>
+    <script>
+      const section = document.querySelector('.flow');
+      const signal = section.querySelector('.signal');
+      const steps = [...section.querySelectorAll('li')];
+      const tracking = section.querySelector('.tracking');
+      const title = tracking.querySelector('strong');
+      const meta = tracking.querySelector('p');
+      const button = document.querySelector('button');
+      const motionNote = document.querySelector('[role=status]');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const narrow = matchMedia('(max-width: 36rem)');
+      const updates = [
+        'The shop is preparing the parcel.',
+        'The carrier has picked up the parcel.',
+        'The parcel has reached its destination.',
+      ];
+
+      let index = 1;
+      let playing = false;
+      let visible = true;
+      let travel;
+      let hold;
+
+      function stop() {
+        travel?.cancel();
+        clearTimeout(hold);
+        travel = undefined;
+        hold = undefined;
+        for (const step of steps) step.removeAttribute('data-active');
+        tracking.removeAttribute('data-arrived');
+      }
+
+      function cycle() {
+        if (!playing || !visible || document.hidden || reduced.matches || travel || hold) return;
+
+        const nextStep = steps[index];
+        const detail = updates[index];
+        const scale = narrow.matches ? 'scaleY' : 'scaleX';
+
+        nextStep.setAttribute('data-active', '');
+        travel = signal.animate([{ transform: scale + '(0)' }, { transform: scale + '(1)' }], {
+          duration: 750,
+          easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+        });
+        travel.onfinish = () => {
+          travel = undefined;
+          nextStep.removeAttribute('data-active');
+          section.querySelector('[aria-current]').removeAttribute('aria-current');
+          nextStep.setAttribute('aria-current', 'step');
+          title.textContent = nextStep.textContent;
+          meta.textContent = detail;
+          tracking.setAttribute('data-arrived', '');
+          index = (index + 1) % steps.length;
+          hold = setTimeout(() => {
+            hold = undefined;
+            tracking.removeAttribute('data-arrived');
+            cycle();
+          }, 850);
+        };
+      }
+
+      function sync() {
+        if (reduced.matches) playing = false;
+        button.hidden = reduced.matches;
+        motionNote.hidden = !reduced.matches;
+        button.textContent = playing ? 'Pause demo' : 'Play demo';
+
+        if (playing && visible && !document.hidden) cycle();
+        else stop();
+      }
+
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(section);
+
+      button.addEventListener('click', () => {
+        playing = !playing;
+        sync();
+      });
+      reduced.addEventListener('change', sync);
+      narrow.addEventListener('change', () => {
+        stop();
+        sync();
+      });
+      document.addEventListener('visibilitychange', sync);
+      window.addEventListener('pagehide', stop);
+      window.addEventListener('pageshow', sync);
+      sync();
+    </script>
+  </body>
+</html>

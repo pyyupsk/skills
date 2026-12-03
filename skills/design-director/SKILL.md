@@ -9,7 +9,7 @@ Take a web interface from the user's brief to a working, verified design. Use th
 
 ## 1. Read the surface
 
-- Identify the user, what they came to do, and which action should be easiest to find.
+- Identify the user, what they came to do, and which action should be easiest to find. Choose the visual language and examples from the current project’s audience, domain, and content. Use bundled fixtures as practice cases.
 - Read the workspace instructions, product and design notes, and the components and tokens the surface already uses. Trace the main action to its real destination or state change.
 - Inspect the current interface at desktop and mobile sizes before editing. Save a baseline with the same data, theme, viewport and state you will use after editing. For a new surface, record the starting point and review the first build against the brief.
 - Read supplied references for a specific decision, such as hierarchy, type, material, or interaction. Record what you observed separately from what you infer. Keep user-approved decisions as constraints until the user changes them.
@@ -27,7 +27,7 @@ Describe what the user should notice first, what proves the product claim, and w
 
 ## 3. Build through the real entry point
 
-For responsive layout and typography work, follow [the layout and contrast workflow](references/responsive-layout.md). For menus, dialogs, and split controls, follow [the keyboard-first interaction workflow](references/web-interactions.md).
+For responsive layout and typography work, follow [the layout and contrast workflow](references/responsive-layout.md). For menus, dialogs, and split controls, follow [the keyboard-first interaction workflow](references/web-interactions.md). For interface animation or product demos, follow [the web motion workflow](references/web-motion.md).
 
 Use the project's existing tokens and accessible primitives. Connect the primary action to its normal destination. Check normal, loading, empty, error, disabled, hover, and focus states where they exist. Use responsive layout changes when the task needs them. Preserve successful existing interactions and honor reduced-motion preferences for newly introduced motion.
 

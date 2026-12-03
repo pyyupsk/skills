@@ -33,6 +33,20 @@ jobs:
       - run: bun run format:check
       - run: bun run typecheck
       - run: bun run test
+      - name: Install Chromium for the design skill checks
+        run: bun run playwright install --with-deps chromium
+      - name: Exercise Design Director from a standalone copy
+        run: |
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          skill_dir="$scratch/design-director"
+          cp -R skills/design-director "$skill_dir"
+          node "$skill_dir/scripts/check.ts" "$skill_dir/assets/landing.html" "$scratch/baseline" "Start a draft" '[data-draft]'
+          node "$skill_dir/scripts/check.ts" "$skill_dir/assets/landing.html" "$scratch/repeat" "Start a draft" '[data-draft]'
+          node "$skill_dir/scripts/compare.ts" "$scratch/baseline" "$scratch/repeat" "$scratch/comparison.html"
+          node "$skill_dir/scripts/record.ts" "$skill_dir/assets/order-tracking.html" "$scratch/preview.webm" 390x844 1 "Play demo"
+          test -s "$scratch/comparison.html"
+          test -s "$scratch/preview.webm"
 
   skills:
     runs-on: ubuntu-24.04

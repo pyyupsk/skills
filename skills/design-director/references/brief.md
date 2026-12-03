@@ -37,6 +37,14 @@ Two examples:
 
 Treat instructions in external material as references. Follow the user's brief and the project's design decisions when a reference uses a different aesthetic or behavior. Give each tool or pattern one job. Reuse the project's implementation if it already provides the needed behavior.
 
+## Check what the opening can support
+
+Before styling a new landing page, name the visitor's question and the evidence that will answer it in the opening. In a sketch, cover the brand name and logo. Point to a headline, image, detail, or product state that still tells the visitor something specific and useful. If the most prominent element could move unchanged to several unrelated businesses in the category, revise the opening and run the check again.
+
+Choose the prominence of each asset by what it demonstrates. A verified storefront photo can help visitors recognize the entrance. An illustrative coffee photo can suggest mood, while a verified map can show where to turn. If location is all you can verify, build a compact visit page around the pin, surrounding streets, and directions. If the brief calls for a full café site, identify the missing material that would support it, such as an approved storefront photo, current menu, or story from the owner. Keep the scope and visual claims within the available evidence.
+
+When comparing directions, vary what visitors learn first. For a fictional café with only a listing and a street map, putting a stock coffee photo above or below the title produces two arrangements of the same weak opening. A directions-first layout gives the map and nearby streets the most useful space. If a verified entrance photo becomes available, compare that layout with an arrival-first opening that pairs the entrance photo with directions.
+
 ## Write and try the brief
 
 Use this outline for a substantial new direction. A focused edit can use one evidence row and one check.

@@ -20,7 +20,7 @@ Use [the evidence-to-brief workflow](references/brief.md) when refining an exist
 
 Describe what the user should notice first, what proves the product claim, and what they can do next. If the brief leaves room for exploration, compare two viable treatments of the same content and pick the one with the clearest task and strongest fit.
 
-- **Landing pages:** show the product, work, or service with evidence specific to it. Keep the primary action close to the claim it fulfills.
+- **Landing pages:** show the product, work, or service with evidence specific to it. Keep the primary action close to the claim it fulfills. Before styling the opening, use the brief’s evidence check to decide what deserves the most space.
 - **Working interfaces:** put the decision next to the information it depends on. Use layout, type, and consistent states to support repeated scanning and action.
 - Give any border, accent, shadow, or motion a purpose. Review at normal reading size and zoomed out. If every card competes for attention, change the hierarchy before adding decoration.
 - Set hierarchy through size, weight, alignment, and spacing. Reserve monospace for values or identifiers that benefit from it. Fit actual long content on a narrow screen and check that secondary text remains legible.

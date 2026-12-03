@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Proof Desk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: #202320;
+        background: #f7f7f5;
+        font:
+          1rem / 1.55 system-ui,
+          sans-serif;
+      }
+
+      main {
+        width: min(100% - 3rem, 62rem);
+        margin: 4rem auto;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0 0 1rem;
+      }
+
+      h1,
+      h2 {
+        font-size: 1.25rem;
+      }
+
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        gap: 1rem;
+      }
+
+      section {
+        padding: 1.5rem;
+        border: 1px solid #d6d8d2;
+        border-radius: 0.75rem;
+        background: #fff;
+      }
+
+      button {
+        padding: 0.55rem 0.9rem;
+        border: 1px solid #727970;
+        border-radius: 0.4rem;
+        background: white;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Proof Desk</p>
+      <h1>Keep feedback on the right draft</h1>
+      <div class="panels">
+        <section>
+          <h2>Review one version at a time</h2>
+          <p>Send a draft to reviewers and keep their comments attached to that version.</p>
+          <button type="button">Start a draft</button>
+        </section>
+        <section>
+          <h2>Spring catalogue</h2>
+          <p>Version 3 · Waiting on editorial</p>
+          <p>Version 2 · 4 comments resolved</p>
+        </section>
+      </div>
+      <section data-draft hidden>
+        <h2 tabindex="-1">New draft</h2>
+        <label>Draft name <input name="name" /></label>
+      </section>
+    </main>
+    <script>
+      const draft = document.querySelector('[data-draft]');
+
+      document.querySelector('button').addEventListener('click', () => {
+        draft.hidden = false;
+        draft.querySelector('h2').focus();
+      });
+    </script>
+  </body>
+</html>

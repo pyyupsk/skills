@@ -16,7 +16,7 @@ The report works offline and uses neutral A/B labels. Inspect it at the displaye
 
 ## Review the design independently
 
-Give a reviewer the user task, intended visual direction, and matched captures. Keep the revision order private and vary it when asking multiple reviewers. Request evidence by viewport and state. Use a 1–10 scale if the user requested a numeric threshold. Anchor 5 to a visible issue that interferes with the task, 8 to a clear treatment with a specific weakness, and 10 to a treatment that fulfills the brief with no visible issue in the reviewed state.
+Give a reviewer the user task, intended visual direction, and matched captures. Keep the revision order private and vary it when asking multiple reviewers. Ask the reviewer to cite the capture or recording and identify the viewport, state, and visible detail for each finding or score. Mark criteria that the evidence cannot cover as unreviewed. Use a 1–10 scale if the user requested a numeric threshold. Anchor 5 to a visible issue that interferes with the task, 8 to a clear treatment with a specific weakness, and 10 to a treatment that fulfills the brief with no visible issue in the reviewed state.
 
 | Criterion             | What to look for                                           |
 | --------------------- | ---------------------------------------------------------- |
@@ -27,10 +27,14 @@ Give a reviewer the user task, intended visual direction, and matched captures. 
 | Details               | Control alignment, states, and consistent treatment        |
 | Motion, when observed | Timing, continuity, and whether movement explains a change |
 
-Ask for the preferred version, the weakest criterion, and one concrete change. Review disagreements against the brief and images. Fix the issue that most affects the task, recapture the affected states, and use the same criteria to review again. Record any views or states unavailable to the reviewer.
+Ask for the preferred version and a concrete fix for each issue that blocks the task or falls below the agreed threshold. If the user set a minimum per criterion, apply it to each criterion. Review disagreements against the brief and images.
+
+Record the finding, the evidence, and the next change together. For example, “Hierarchy, 7/10. In B’s mobile capture at 390×844, the price and purchase action are separated by the product description. Move the price next to the action and recapture the product in its default state.”
+
+Fix the highest-impact issue, recapture the affected states under the original conditions, and use the same criteria again. When an independent reviewer is available, have someone who has not seen the previous scores review the new captures. Report any criteria still below the threshold or lacking evidence. [Awwwards and Jury](https://github.com/juliobsz/skills#jury)
 
 ## Check behavior in the browser
 
-Record pass, fail, or untested for each relevant viewport and state. Check the primary outcome, keyboard path, overflow, readable contrast, and reduced motion as applicable. State what each check exercised and keep the results separate from visual ratings.
+Record pass, fail, or untested for each relevant viewport and state. Check the primary outcome, keyboard path, overflow, readable contrast, and reduced motion as applicable. State what each check exercised and keep the results separate from visual ratings. Include the route, browser, viewport, state, and steps needed to reproduce the result. Link the screenshot, recording, or measurement when available. Use the production build when emitted styles, asset loading, or performance depend on it. For a performance comparison, hold the browser, device profile, network settings, and cache conditions constant and identify them in the report.
 
 When you need to know whether people can complete a task, run a usability test with representative participants. Give them a realistic goal without naming the control to use. Record whether they completed it without help, where they hesitated, and what happened when they took a wrong turn. If comparing versions, vary the order to reduce learning effects. Report participant count and observations. Label feedback from agents or colleagues as design review unless they actually participated in the usability study.

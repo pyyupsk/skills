@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review Inbox</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f4f5f2;
+        --foreground: #202620;
+        --muted-foreground: #525d53;
+        --card: #fff;
+        --card-foreground: var(--foreground);
+        --secondary: var(--card);
+        --secondary-foreground: var(--card-foreground);
+        --border: #d3d9d0;
+        --warning: #fbf0da;
+        --warning-foreground: #71420a;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #141815;
+          --foreground: #f0f3ef;
+          --muted-foreground: #b6c1b6;
+          --card: #1d231f;
+          --border: #3c493f;
+          --warning: #392c18;
+          --warning-foreground: #ffd68a;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          1rem / 1.5 system-ui,
+          sans-serif;
+      }
+
+      main {
+        width: min(100% - 2rem, 54rem);
+        margin: clamp(1.5rem, 5vw, 5rem) auto;
+      }
+
+      h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.6rem, 4vw, 2.25rem);
+        letter-spacing: -0.025em;
+      }
+
+      .inbox {
+        container-type: inline-size;
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--card);
+        color: var(--card-foreground);
+      }
+
+      .row {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem;
+      }
+
+      .title {
+        margin: 0;
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+      }
+
+      .repo {
+        margin: 0.35rem 0 0;
+        color: var(--muted-foreground);
+        font:
+          0.8125rem / 1.4 ui-monospace,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+
+      .status,
+      button {
+        width: fit-content;
+        border-radius: 0.4rem;
+      }
+
+      .status {
+        padding: 0.2rem 0.55rem;
+        color: var(--warning-foreground);
+        background: var(--warning);
+        font-size: 0.8125rem;
+      }
+
+      button {
+        padding: 0.45rem 0.75rem;
+        border: 1px solid var(--border);
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      [data-detail] {
+        padding: 1rem;
+        border-top: 1px solid var(--border);
+      }
+
+      [data-detail] h2,
+      [data-detail] p {
+        margin: 0;
+      }
+
+      @container (min-width: 38rem) {
+        .row {
+          grid-template-columns: minmax(0, 1fr) max-content max-content;
+          align-items: start;
+          gap: 1rem;
+          padding: 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Review Inbox</h1>
+      <section class="inbox" aria-label="Needs review">
+        <article class="row">
+          <div>
+            <h2 class="title">
+              Keep review comments attached to the right draft when a new version is uploaded
+            </h2>
+            <p class="repo">acme-studio/catalogue-review-workflow-ui #418</p>
+          </div>
+          <span class="status">Changes requested</span>
+          <button type="button" aria-controls="detail" aria-expanded="false">Open issue</button>
+        </article>
+        <section id="detail" data-detail hidden>
+          <h2 tabindex="-1">Issue #418</h2>
+          <p>Two comments need a reply before the catalogue can be approved.</p>
+        </section>
+      </section>
+    </main>
+    <script>
+      const button = document.querySelector('button');
+      const detail = document.querySelector('[data-detail]');
+
+      button.addEventListener('click', () => {
+        detail.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+        detail.querySelector('h2').focus();
+      });
+    </script>
+  </body>
+</html>

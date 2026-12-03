@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import type * as Playwright from 'playwright';
 
 const usage =
-  'Usage: node check.ts <url-or-html-file> <output-directory> <action-label> <result-selector>';
+  'Usage: node check.ts <url-or-html-file> <output-directory> <action-label> <result-selector> [--layout]';
 const viewports = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -37,7 +37,35 @@ function chromium(): Playwright.BrowserType {
   );
 }
 
-async function check(source: string, out: string, label: string, selector: string) {
+function captureCases(layout: boolean) {
+  if (!layout) {
+    return viewports.map(({ name, width, height }) => ({
+      name,
+      width,
+      height,
+      colorScheme: 'light' as const,
+    }));
+  }
+
+  const sizes = [...viewports, { name: 'narrow', width: 320, height: 760 }];
+
+  return (['light', 'dark'] as const).flatMap((colorScheme) =>
+    sizes.map(({ name, width, height }) => ({
+      name: `${name}-${colorScheme}`,
+      width,
+      height,
+      colorScheme,
+    })),
+  );
+}
+
+async function check(
+  source: string,
+  out: string,
+  label: string,
+  selector: string,
+  layout: boolean,
+) {
   const url = /^https?:\/\//i.test(source) ? source : pathToFileURL(resolve(source)).href;
   const browser = await chromium().launch();
   const failures: string[] = [];
@@ -45,9 +73,10 @@ async function check(source: string, out: string, label: string, selector: strin
   try {
     await mkdir(out, { recursive: true });
 
-    for (const { name, width, height } of viewports) {
+    for (const { name, width, height, colorScheme } of captureCases(layout)) {
       const context = await browser.newContext({
         viewport: { width, height },
+        colorScheme,
         reducedMotion: 'reduce',
       });
 
@@ -108,12 +137,14 @@ async function check(source: string, out: string, label: string, selector: strin
 
 const [source, out, label, selector, ...extra] = process.argv.slice(2);
 
-if (!source || !out || !label || !selector || extra.length) {
+const layout = extra.length === 1 && extra[0] === '--layout';
+
+if (!source || !out || !label || !selector || (extra.length && !layout)) {
   console.error(usage);
   process.exitCode = 2;
 } else {
   try {
-    await check(source, out, label, selector);
+    await check(source, out, label, selector, layout);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

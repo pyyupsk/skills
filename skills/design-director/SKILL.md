@@ -27,6 +27,8 @@ Describe what the user should notice first, what proves the product claim, and w
 
 ## 3. Build through the real entry point
 
+For responsive layout and typography work, follow [the layout and contrast workflow](references/responsive-layout.md).
+
 Use the project's existing tokens and accessible primitives. Connect the primary action to its normal destination. Check normal, loading, empty, error, disabled, hover, and focus states where they exist. Use responsive layout changes when the task needs them. Preserve successful existing interactions and honor reduced-motion preferences for newly introduced motion.
 
 ## 4. Verify and iterate

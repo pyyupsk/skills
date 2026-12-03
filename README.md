@@ -76,6 +76,17 @@ claude plugin install pyyupsk@pyyupsk
 
 Install only this skill with `npx skills add pyyupsk/skills --skill design-director`. If you have a local copy, point your agent to [its instructions](skills/design-director/SKILL.md). Ask it to improve a specific page and name the action people should be able to complete. For example, “Improve the signup page on desktop and mobile. Keep the signup flow working and show me matching before-and-after views.”
 
+Use an agent that can load the skill and open the running page. The design guidance and static exercises work with browser tools already available in the agent.
+
+| Task                                           | Tooling                                                                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Review a page and exercise its main action     | Browser access at desktop and mobile widths. Use the host's browser for signed-in pages and external actions. |
+| Run `check.ts` or record WebM with `record.ts` | Node 24.3+, Playwright, and its Chromium build.                                                               |
+| Pair PNG captures with `compare.ts`            | Node 24.3+. Open the generated report in any modern browser.                                                  |
+| Inspect or convert media                       | Use the project's media tools. FFprobe inspects an export, and FFmpeg can extract frames or convert formats.  |
+
+The linked design guides and upstream projects are references. Use libraries such as GSAP or Remotion when the job calls for them. For a review grounded in the product, bring real content, a page the agent can open, and a task with an observable result.
+
 The skill includes a fictional landing page you can use to try the workflow. For the bundled browser check, use Node 24.3 or later, Playwright and Chromium. If your project has no Playwright setup, run `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium` in a scratch directory. Run the example from that directory so the script can resolve Playwright. Set `skill_dir` to the absolute path of the installed `design-director` directory.
 
 ```sh

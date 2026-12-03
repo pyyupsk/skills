@@ -15,7 +15,7 @@ Write the opening claim, the action that demonstrates it, and a hold that gives 
 ## Match the capture method to the deliverable
 
 - Use the bundled recorder for a short, silent recording of a real page or a self-contained HTML file. The recording is wall-clock WebM and can include page startup. An optional named button or link starts an interaction before the requested hold.
-- For frame-accurate scenes, authored transitions, exact loops, or synchronized sound, use the project's render pipeline or a frame-based tool such as Remotion. Drive animation from the frame number, inspect stills at story beats, then render the approved composition. [Remotion frame API](https://www.remotion.dev/docs/use-current-frame) · [Remotion render](https://www.remotion.dev/docs/cli/render)
+- For frame-accurate scenes, authored transitions, exact loops, or synchronized sound, use the project's render pipeline or a frame-based tool such as Remotion. Drive animation from the frame number, inspect stills at story beats, then render the approved composition. For a new visual style, test a representative full-size frame before committing to the full sequence. [Animate workflow](https://github.com/cth9191/animate#how-it-works) [Remotion frame API](https://www.remotion.dev/docs/use-current-frame) · [Remotion render](https://www.remotion.dev/docs/cli/render)
 - When the deliverable specifies MP4, GIF, or audio, use the existing encoder or FFmpeg to export the required format. Choose dimensions and encoding for the destination. Check what the output contains before sharing. [FFmpeg formats](https://ffmpeg.org/ffmpeg-formats.html)
 
 ## Record a short preview

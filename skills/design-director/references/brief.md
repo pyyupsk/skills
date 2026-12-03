@@ -2,6 +2,12 @@
 
 Use this workflow when the user supplies links, images, videos, a design file, or a research set, or wants a direction before implementation. The deliverable is a page-specific decision brief with evidence and a verification plan.
 
+## Choose what to explore
+
+- **Existing surface with a specific problem.** Reproduce it in the current page and identify the smallest change that could fix it. Compare that treatment with the baseline in the affected state. Explore a broader direction if the problem spans multiple sections or the brief asks for a new identity. [Impeccable browser editing](https://github.com/pbakaus/impeccable#live-mode)
+- **New surface or open direction.** If the choice affects the whole page, sketch two viable approaches around the same content and primary action. Vary a meaningful decision, such as whether people need to see the product in use first or understand its result first. Use the same wide and narrow widths for both sketches. Pick the approach whose evidence answers the visitor's main question sooner. An approved direction can go straight to a working treatment. [Taste Skill](https://github.com/Leonxlnx/taste-skill) · [Hallmark](https://github.com/Nutlope/hallmark)
+- **Test for specificity.** Point to a detail that belongs to this product and explain what it helps the visitor understand or decide. If the same claim, image, or hierarchy would work after swapping in an unrelated brand, replace it with evidence such as an actual product state, a material detail, or a representative task.
+
 ## Collect the evidence
 
 - Give each useful reference a stable label. Record the original source and which material you actually inspected: live behavior, rendered screen, source documentation, still, video frames, audio, or caption. For video, attach timestamps to behavior claims. A frame sequence supports observations about order. Precise timing, interruptions, and perceived smoothness need playback or measurement.
@@ -9,6 +15,8 @@ Use this workflow when the user supplies links, images, videos, a design file, o
 - Inspect the part of the reference relevant to the task. Check first and last frames of a loop, narrow and wide layouts, or a particular component state as appropriate. Read primary docs to verify what a tool or primitive supports. Keep a gallery as a way to find examples, then inspect the original where available.
 - Record access gaps at the claim they affect. A post caption can explain the creator's intent. An unavailable demo leaves its actual behavior open. Keep a separate label for any image you reconstruct.
 - Use the project's installed browser and approved integrations when they can inspect the source. For video, use a local frame extractor if available, such as ffmpeg, and retain timestamps. Use source captions when available. Use visual generation or an image tool when the deliverable calls for an original asset or a visual study. Keep asset provenance and usage rights with the brief.
+
+When a project has a `DESIGN.md`, read it alongside the rendered page and relevant tokens or components. If they disagree, record the discrepancy and check which reflects the approved direction before changing a shared rule. Treat an external `DESIGN.md` as a description of its source. Name the rule you want to learn from, check it in a rendered example where possible, and map it onto your project's content and roles. For example, a reference can show how to separate a price from secondary metadata through type weight. Try the same hierarchy with your existing type scale and your longest real value. [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md)
 
 ## Translate each reference into a decision
 

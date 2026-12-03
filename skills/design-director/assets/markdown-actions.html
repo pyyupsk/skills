@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weekly review</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #f5f6f3;
+        --foreground: #202620;
+        --card: #fff;
+        --primary: #25362c;
+        --primary-foreground: #fff;
+        --border: #aab4aa;
+        --divider: #64796a;
+        --ring: #375b47;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #141815;
+          --foreground: #f0f3ef;
+          --card: #1d231f;
+          --primary: #d0e4d5;
+          --primary-foreground: #1e3024;
+          --border: #76857a;
+          --divider: #829e8b;
+          --ring: #9ad1ac;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font:
+          1rem / 1.5 system-ui,
+          sans-serif;
+      }
+
+      main {
+        width: min(100% - 2rem, 44rem);
+        margin: 3rem auto;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        border-block-end: 1px solid var(--border);
+        padding-block-end: 1rem;
+      }
+
+      h1,
+      h2 {
+        margin: 0;
+      }
+
+      .split {
+        display: flex;
+        margin-inline-start: auto;
+      }
+
+      button,
+      summary,
+      .actions a {
+        min-height: 2.75rem;
+        padding: 0.55rem 0.8rem;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      button {
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--card);
+      }
+
+      .split > button,
+      summary {
+        border: 1px solid var(--primary);
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+
+      .split > button {
+        border-radius: 0.4rem 0 0 0.4rem;
+      }
+
+      details {
+        position: relative;
+      }
+
+      summary {
+        list-style: none;
+        display: grid;
+        min-width: 2.75rem;
+        place-items: center;
+        border-inline-start-color: var(--divider);
+        border-radius: 0 0.4rem 0.4rem 0;
+      }
+
+      summary::-webkit-details-marker {
+        display: none;
+      }
+
+      :is(button, summary, a):focus-visible {
+        position: relative;
+        z-index: 1;
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      .actions {
+        position: absolute;
+        inset-block-start: calc(100% + 0.375rem);
+        inset-inline-end: 0;
+        display: grid;
+        padding: 0.25rem;
+        border: 1px solid var(--border);
+        border-radius: 0.4rem;
+        background: var(--card);
+        white-space: nowrap;
+      }
+
+      .actions button,
+      .actions a {
+        border: 0;
+        background: transparent;
+        text-align: start;
+        text-decoration: none;
+      }
+
+      dialog {
+        width: min(100% - 2rem, 34rem);
+        max-height: calc(100% - 2rem);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        background: var(--card);
+        color: var(--foreground);
+      }
+
+      dialog::backdrop {
+        background: rgb(0 0 0 / 40%);
+      }
+
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="toolbar">
+        <h1>Weekly review</h1>
+        <div class="split" role="group" aria-label="Markdown">
+          <button id="preview" type="button" command="show-modal" commandfor="markdown">
+            Markdown
+          </button>
+          <details>
+            <summary aria-label="Markdown actions">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+                <path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </summary>
+            <div class="actions">
+              <button id="copy" type="button">Copy Markdown</button>
+              <a id="export" download="weekly-review.md">Export Markdown</a>
+            </div>
+          </details>
+        </div>
+      </header>
+      <p>Three drafts reviewed and one returned for changes.</p>
+      <p role="status" id="feedback"></p>
+    </main>
+    <dialog id="markdown" aria-labelledby="filename">
+      <h2 id="filename" tabindex="-1" autofocus>weekly-review.md</h2>
+      <pre>
+# Weekly review
+
+- Reviewed three drafts
+- Returned one draft for changes</pre>
+      <form method="dialog">
+        <button>Close preview</button>
+      </form>
+    </dialog>
+    <script>
+      const preview = document.querySelector('#preview');
+      const dialog = document.querySelector('#markdown');
+      const disclosure = document.querySelector('details');
+      const trigger = disclosure.querySelector('summary');
+      const download = document.querySelector('#export');
+      const markdown = dialog.querySelector('pre').textContent;
+      const feedback = document.querySelector('#feedback');
+
+      if (!('commandForElement' in preview)) {
+        preview.addEventListener('click', () => dialog.showModal());
+      }
+
+      function closeActions() {
+        trigger.focus();
+        disclosure.open = false;
+      }
+
+      disclosure.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && disclosure.open) {
+          event.preventDefault();
+          closeActions();
+        }
+      });
+
+      document.querySelector('#copy').addEventListener('click', async () => {
+        closeActions();
+
+        try {
+          await navigator.clipboard.writeText(markdown);
+          feedback.textContent = 'Markdown copied.';
+        } catch {
+          feedback.textContent =
+            'Copy is unavailable. Select the text in the preview or use Export Markdown.';
+        }
+      });
+
+      download.href = 'data:text/markdown;charset=utf-8,' + encodeURIComponent(markdown);
+      download.addEventListener('click', closeActions);
+    </script>
+  </body>
+</html>

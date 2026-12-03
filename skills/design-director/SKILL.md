@@ -7,6 +7,25 @@ description: Design, redesign, or refine web interfaces with product-specific ar
 
 Take a web interface from the user's brief to a working, verified design. Use the existing product, its real content, and its visual system as design inputs. A strong page directs attention toward a task and gives that task a recognizable visual identity.
 
+## Use companion skills when available
+
+For substantial design work, check the agent's available skills after reading the brief. Load the relevant companion instructions through the host's skill loader or read the installed `SKILL.md`. Give each companion a specific job and use its findings in the design decision or verification. Use the bundled workflows when a companion is unavailable. Keep multiple design reviews focused on distinct questions.
+
+Match the skill's source and frontmatter `name` before loading it. Use the host's install source or the local checkout's upstream to identify the copy. If the host shows only a display name and the origin is unclear, use the bundled workflow or give the user the upstream install command below.
+
+| Task                                      | Skill and upstream                                                                                                                   | Install in the agent running Design Director                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Critique or refine an existing UI         | [`impeccable` from `pbakaus/impeccable`](https://github.com/pbakaus/impeccable/blob/main/plugin/skills/impeccable/SKILL.md)          | `npx impeccable install` ([upstream instructions](https://impeccable.style/docs))      |
+| Art-direct a new brand-led landing page   | [`design-taste-frontend` from `Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill/blob/main/skills/taste-skill/SKILL.md) | `npx skills add https://github.com/Leonxlnx/taste-skill --skill design-taste-frontend` |
+| Measure contrast on actual surfaces       | [`contrast-in-context`](https://github.com/pyyupsk/skills/tree/main/skills/contrast-in-context)                                      | `npx skills add pyyupsk/skills --skill contrast-in-context`                            |
+| Choose motion timing or easing            | [`motion-curves`](https://github.com/pyyupsk/skills/tree/main/skills/motion-curves)                                                  | `npx skills add pyyupsk/skills --skill motion-curves`                                  |
+| Storyboard and render an authored video   | [`motion-graphics`](https://github.com/pyyupsk/skills/tree/main/skills/motion-graphics)                                              | `npx skills add pyyupsk/skills --skill motion-graphics`                                |
+| Record a live page with controlled scroll | [`site-recorder`](https://github.com/pyyupsk/skills/tree/main/skills/site-recorder)                                                  | `npx skills add pyyupsk/skills --skill site-recorder`                                  |
+| Study whether people can complete a task  | [`usability-test`](https://github.com/pyyupsk/skills/tree/main/skills/usability-test)                                                | `npx skills add pyyupsk/skills --skill usability-test`                                 |
+| Extend a Tailwind v4 design system        | [`tailwind-rules`](https://github.com/pyyupsk/skills/tree/main/skills/tailwind-rules)                                                | `npx skills add pyyupsk/skills --skill tailwind-rules`                                 |
+
+Taste Skill's folder is named `taste-skill`, while its current declared name is `design-taste-frontend`. Its browser checker needs Node 22+ and Chrome, Edge, or Chromium. Impeccable's installer also offers a design hook on supported hosts. Follow the upstream instructions for the mode you use. These commands are setup options for the user. Load already-installed companions during design work.
+
 ## 1. Read the surface
 
 - Identify the user, what they came to do, and which action should be easiest to find. Choose the visual language and examples from the current project’s audience, domain, and content. Use bundled fixtures as practice cases.

@@ -78,6 +78,12 @@ Install only this skill with `npx skills add pyyupsk/skills --skill design-direc
 
 Use an agent that can load the skill and open the running page. The design guidance and static exercises work with browser tools already available in the agent.
 
+For a substantial design or review, install the companions that match the brief. Design Director asks the agent to load relevant companions when it can find them. Install them for the same agent as `design-director`, and use [the companion table](skills/design-director/SKILL.md#use-companion-skills-when-available) to choose. For example, use [Impeccable](https://github.com/pbakaus/impeccable) to critique an existing interface, [Taste Skill](https://github.com/Leonxlnx/taste-skill) for an open landing-page direction, and `contrast-in-context` from this repository to measure contrast. The companion table lists the upstream repository, declared skill name, and install command for each option.
+
+```sh
+npx skills add pyyupsk/skills --skill contrast-in-context
+```
+
 | Task                                           | Tooling                                                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Review a page and exercise its main action     | Browser access at desktop and mobile widths. Use the host's browser for signed-in pages and external actions. |
@@ -85,7 +91,7 @@ Use an agent that can load the skill and open the running page. The design guida
 | Pair PNG captures with `compare.ts`            | Node 24.3+. Open the generated report in any modern browser.                                                  |
 | Inspect or convert media                       | Use the project's media tools. FFprobe inspects an export, and FFmpeg can extract frames or convert formats.  |
 
-The linked design guides and upstream projects are references. Use libraries such as GSAP or Remotion when the job calls for them. For a review grounded in the product, bring real content, a page the agent can open, and a task with an observable result.
+The links in the reference library are reading material. Use libraries such as GSAP or Remotion when the job calls for them. For a review grounded in the product, bring real content, a page the agent can open, and a task with an observable result.
 
 The skill includes a fictional landing page you can use to try the workflow. For the bundled browser check, use Node 24.3 or later, Playwright and Chromium. If your project has no Playwright setup, run `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium` in a scratch directory. Run the example from that directory so the script can resolve Playwright. Set `skill_dir` to the absolute path of the installed `design-director` directory.
 

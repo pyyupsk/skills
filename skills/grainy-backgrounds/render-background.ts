@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import { resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 
-const width = 1080;
-const height = 1920;
 const base = [25, 24, 26] as const;
 type RGB = readonly [number, number, number];
 
@@ -103,85 +103,146 @@ function pastel(x: number, y: number, texture: number): RGB {
   );
 }
 
-const purple: RGB = [74, 51, 180];
-const greenTint: RGB = [69, 121, 41];
+function rainbowVariation(random: () => number) {
+  const slope = (random() - 0.5) * 0.8;
+  const level = 0.22 + random() * 0.29;
+  const amplitude = 0.07 + random() * 0.14;
+  const frequency = 2.6 + random() * 6.6;
+  const phase = random() * 2 * Math.PI;
+  const width = 0.036 + random() * 0.095;
+  const reflectionGap = 0.06 + random() * 0.1;
+  const pockets = Array.from({ length: Math.floor(random() * 4) }, () => ({
+    x: random(),
+    y: 0.02 + random() * 0.27,
+    width: 0.06 + random() * 0.19,
+    height: 0.025 + random() * 0.065,
+  }));
 
-function edgeLight(
-  x: number,
-  y: number,
-  texture: number,
-  field: number,
-  tint: RGB,
-  reflection: RGB,
-): RGB {
-  const haze = field * (1 + 0.16 * texture);
-  const rim =
-    glow(x, y, -0.08, 0.1 + 0.18 * x, 0.23, 0.23) + glow(x, y, 1.08, 0.89 - 0.16 * x, 0.24, 0.28);
-  const bounce = glow(x, y, 0.3, 0.33, 0.34, 0.39) * (0.78 + 0.22 * Math.sin(15 * x - 7 * y));
-  const light = 0.25 * rim + 0.12 * bounce;
+  return (x: number, y: number, texture: number): RGB => {
+    const angle = frequency * x + phase;
+    const fold = level + slope * (x - 0.5) + amplitude * Math.sin(angle);
+    const ribbonWidth = width * (0.74 + 0.26 * Math.cos(angle * 0.83));
+    const distance = y - fold - 0.022 * Math.sin(12 * x + 19 * y);
+    const main = falloff(distance / ribbonWidth);
+    let wave = main;
 
-  return [
-    base[0] + haze * (tint[0] - base[0]) + light * reflection[0],
-    base[1] + haze * (tint[1] - base[1]) + light * reflection[1],
-    base[2] + haze * (tint[2] - base[2]) + light * reflection[2],
-  ];
+    for (const pocket of pockets) {
+      wave = Math.max(wave, 0.96 * glow(x, y, pocket.x, pocket.y, pocket.width, pocket.height));
+    }
+
+    const echo = 0.52 * falloff((distance - reflectionGap) / (ribbonWidth * 0.35));
+    const field = clamp(Math.max(wave, echo) + 0.033 * texture * wave, 1);
+    const highlight = falloff((field - 0.68) / 0.031) * (0.6 + 0.4 * Math.cos(angle));
+
+    return colorize(field, rainbowPalette, 6 * highlight, 18 * highlight, 26 * highlight);
+  };
 }
 
-function purpleField(x: number, y: number) {
-  return (
-    0.76 * glow(x, y, -0.04, 0.04, 0.54, 0.25) +
-    0.86 * glow(x, y, 1.02, 0.92, 0.44, 0.38) +
-    0.28 * glow(x, y, 0.08, 1.05, 0.34, 0.21)
-  );
+function pastelVariation(random: () => number) {
+  const centerX = -0.3 + random() * 1.6;
+  const centerY = -0.22 + random() * 0.68;
+  const angle = (random() - 0.5) * 2.5;
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+  const aspect = 0.36 + random() * 0.67;
+  const spacing = 10 + random() * 16;
+  const depth = 0.28 + random() * 0.32;
+  const phaseOffset = random() * Math.PI * 2;
+  const warp = random() * 0.15;
+  const lightX = 0.15 + random() * 0.7;
+
+  return (x: number, y: number, texture: number): RGB => {
+    const dx = x - centerX + warp * Math.sin(y * 7);
+    const dy = y - centerY;
+    const radius = Math.hypot((dx * cosine + dy * sine) * aspect, dy * cosine - dx * sine);
+    const phase = spacing * radius + phaseOffset + 0.18 * texture;
+    const bands = 0.57 + 0.43 * Math.cos(phase);
+    const fade = Math.exp(-((Math.max(0, y - depth) / 0.24) ** 3));
+    const highlight = (0.5 + 0.5 * Math.cos(2 * phase + 0.9)) ** 8 * fade;
+    const haze = glow(x, y, lightX, depth, 0.62, 0.26);
+    const field = bands * fade * (0.79 + 0.21 * haze);
+
+    return colorize(
+      field,
+      pastelPalette,
+      19 * highlight + 13 * haze,
+      24 * highlight + 14 * haze,
+      32 * highlight + 28 * haze,
+    );
+  };
 }
 
-function purpleEdge(x: number, y: number, texture: number): RGB {
-  return edgeLight(x, y, texture, purpleField(x, y), purple, [37, 77, 150]);
+const lightColors: readonly RGB[] = [
+  [92, 61, 205],
+  [59, 149, 76],
+  [201, 71, 81],
+  [39, 125, 189],
+];
+
+function edgeGlow(tint: RGB, random: () => number) {
+  const sides = Array.from({ length: 4 }, (_, side) => ({ side, order: random() }))
+    .toSorted((a, b) => a.order - b.order)
+    .slice(0, 1 + Math.floor(random() * 3));
+  const lights = sides.map(({ side }) => {
+    const vertical = side < 2;
+    const along = 0.08 + random() * 0.84;
+    const edge = side % 2 === 0 ? -0.03 : 1.03;
+    const depth = 0.12 + random() * 0.19;
+    const spread = 0.26 + random() * 0.36;
+
+    return {
+      x: vertical ? edge : along,
+      y: vertical ? along : edge,
+      sx: vertical ? depth : spread,
+      sy: vertical ? spread : depth,
+      power: 0.55 + random() * 0.4,
+    };
+  });
+
+  return (x: number, y: number, texture: number): RGB => {
+    let field = 0;
+    let reflection = 0;
+
+    for (const light of lights) {
+      field += light.power * glow(x, y, light.x, light.y, light.sx, light.sy);
+      reflection += 0.2 * glow(x, y, light.x, light.y, light.sx * 0.47, light.sy * 0.76);
+    }
+
+    const amount = clamp(field * (1 + 0.2 * texture) + reflection, 1.2);
+
+    return [
+      base[0] + (tint[0] - base[0]) * amount + 34 * reflection,
+      base[1] + (tint[1] - base[1]) * amount + 42 * reflection,
+      base[2] + (tint[2] - base[2]) * amount + 52 * reflection,
+    ];
+  };
 }
 
-function greenEdge(x: number, y: number, texture: number): RGB {
-  const field =
-    0.53 * glow(x, y, -0.1, -0.04, 0.52, 0.25) +
-    0.46 * glow(x, y, 1.11, 0.12, 0.32, 0.34) +
-    0.48 * glow(x, y, 0.63, 1.13, 0.94, 0.22);
+function streaks(tint: RGB, random: () => number) {
+  const originX = 0.35 + random() * 0.3;
+  const originY = 0.32 + random() * 0.28;
+  const rotation = random() * 2 * Math.PI;
+  const count = 6 + Math.floor(random() * 10);
+  const rays = Array.from({ length: count }, (_, index) => {
+    const angle = rotation + ((index + random() * 0.82) * 2 * Math.PI) / count;
 
-  return edgeLight(x, y, texture, field, greenTint, [78, 131, 53]);
-}
+    return {
+      alongX: Math.cos(angle),
+      alongY: Math.sin(angle),
+      start: 0.18 + random() * 0.48,
+      length: 0.18 + random() * 0.52,
+      width: 0.009 + random() * 0.038,
+      strength: 0.4 + random() * 0.6,
+    };
+  });
+  const glints = Array.from({ length: 4 + Math.floor(random() * 8) }, () => ({
+    x: random(),
+    y: random(),
+    radius: 0.002 + random() * 0.004,
+    power: 0.22 + random() * 0.4,
+  }));
+  const ambient = edgeGlow(tint, random);
 
-const raySpecs = [
-  [-2.77, 0.34, 0.82, 0.023, 0.84],
-  [-2.4, 0.45, 0.82, 0.02, 0.75],
-  [-1.88, 0.48, 0.95, 0.03, 1],
-  [-1.43, 0.56, 0.91, 0.017, 0.49],
-  [-1.19, 0.44, 0.91, 0.02, 0.81],
-  [-0.91, 0.56, 0.98, 0.023, 0.89],
-  [-0.59, 0.4, 0.73, 0.019, 0.65],
-  [0.14, 0.35, 0.72, 0.019, 0.6],
-  [0.49, 0.49, 0.84, 0.018, 0.51],
-  [1.36, 0.65, 1.16, 0.027, 1],
-  [2.13, 0.68, 1.1, 0.023, 0.57],
-  [2.72, 0.22, 0.46, 0.019, 0.89],
-] as const;
-
-const rays = raySpecs.map(([angle, start, end, thickness, strength]) => ({
-  alongX: Math.cos(angle),
-  alongY: Math.sin(angle),
-  start,
-  length: end - start,
-  width: thickness,
-  strength,
-}));
-
-const glints = [
-  [0.82, 0.14, 0.004, 0.46],
-  [0.93, 0.28, 0.002, 0.24],
-  [0.87, 0.34, 0.004, 0.35],
-  [0.13, 0.22, 0.003, 0.3],
-  [0.09, 0.59, 0.003, 0.26],
-  [0.88, 0.67, 0.003, 0.35],
-] as const;
-
-function streaks(tint: RGB) {
   const ramp: readonly RGB[] = [
     base,
     tint,
@@ -192,9 +253,9 @@ function streaks(tint: RGB) {
     [183, 239, 246],
   ];
 
-  return (x: number, y: number): RGB => {
-    const dx = x - 0.51;
-    const dy = (y - 0.43) * 1.74;
+  return (x: number, y: number, texture: number): RGB => {
+    const dx = x - originX;
+    const dy = (y - originY) * 1.74;
     let beam = 0;
     let bloom = 0;
     let fringe = 0;
@@ -219,48 +280,59 @@ function streaks(tint: RGB) {
 
     let sparkle = 0;
 
-    for (const [cx, cy, radius, power] of glints) {
+    for (const { x: cx, y: cy, radius, power } of glints) {
       sparkle +=
         power *
         (glow(x, y, cx, cy, radius, radius * 0.57) +
           0.24 * glow(x, y, cx, cy, radius * 3, radius * 1.5));
     }
 
-    const halo = 0.86 * clamp(purpleField(x, y) + 0.31 * glow(x, y, 1, 0.17, 0.33, 0.38), 1);
+    const [ambientRed, ambientGreen, ambientBlue] = ambient(x, y, texture);
     const diffuse = bloom * 0.29 + sparkle;
     const chromatic = fringe * 0.15;
     const [red, green, blue] = colorize(clamp(beam * 1.06, 1), ramp, 0, 0, 0);
     const mix = clamp(beam * 2.25, 1);
 
     return [
-      (base[0] + halo * (tint[0] - base[0]) + diffuse * tint[0] + chromatic * 62) * (1 - mix) +
-        red * mix,
-      (base[1] + halo * (tint[1] - base[1]) + diffuse * tint[1] + chromatic * 119) * (1 - mix) +
-        green * mix,
-      (base[2] + halo * (tint[2] - base[2]) + diffuse * tint[2] + chromatic * 147) * (1 - mix) +
-        blue * mix,
+      (ambientRed + diffuse * tint[0] + chromatic * 62) * (1 - mix) + red * mix,
+      (ambientGreen + diffuse * tint[1] + chromatic * 119) * (1 - mix) + green * mix,
+      (ambientBlue + diffuse * tint[2] + chromatic * 147) * (1 - mix) + blue * mix,
     ];
   };
 }
 
-const presets = {
-  rainbow,
-  pastel,
-  purple: purpleEdge,
-  green: greenEdge,
-  'streaks-purple': streaks(purple),
-  'streaks-coral': streaks([172, 62, 66]),
-  'streaks-green': streaks(greenTint),
-};
+type Preset = 'rainbow' | 'pastel' | 'edge' | 'streaks';
 
-function render(sample: typeof rainbow) {
+interface RenderOptions {
+  width: number;
+  height: number;
+  seed: number;
+  intensity: number;
+  color: RGB | undefined;
+}
+
+function render(preset: Preset, { width, height, seed, intensity, color }: RenderOptions) {
   const pixels = Buffer.alloc(width * height * 3);
-  let seed = 2026;
+  let state = seed;
   const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
 
-    return (seed + 1) / 4294967297;
+    return (state + 1) / 4294967297;
   };
+
+  const structured = preset === 'edge' || preset === 'streaks';
+  const colorIndex = structured ? Math.floor(random() * lightColors.length) : 0;
+  const lightColor = color ?? lightColors[colorIndex] ?? [92, 61, 205];
+  const sample = {
+    rainbow: () => (seed === 2026 ? rainbow : rainbowVariation(random)),
+    pastel: () => (seed === 2026 ? pastel : pastelVariation(random)),
+    edge: () => edgeGlow(lightColor, random),
+    streaks: () => streaks(lightColor, random),
+  };
+  const samplePixel = sample[preset]();
+  const tint = structured ? undefined : color;
+  const originalPalette = tint ? 0.35 : 1;
+  const [tintRed, tintGreen, tintBlue] = (tint ?? [0, 0, 0]).map((value) => (value * 0.65) / 255);
 
   for (let row = 0; row < height; row++) {
     const y = row / height;
@@ -270,32 +342,106 @@ function render(sample: typeof rainbow) {
       const texture =
         0.55 * Math.sin(x * 31 + y * 13) * Math.sin(y * 26 - x * 7) +
         0.45 * Math.sin(x * 74 - y * 47) * Math.sin(y * 58 + x * 18);
-      const [red, green, blue] = sample(x, y, texture);
+      const [red, green, blue] = samplePixel(x, y, texture);
       const noise = Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
       const grain = noise * 4.2 * (1.15 + (0.95 * Math.max(red, green, blue)) / 255);
       const offset = (row * width + column) * 3;
+      const light = Math.max(0, red - base[0], green - base[1], blue - base[2]);
 
-      pixels[offset] = clamp(red + grain, 255);
-      pixels[offset + 1] = clamp(green + grain, 255);
-      pixels[offset + 2] = clamp(blue + grain, 255);
+      pixels[offset] = clamp(
+        base[0] + intensity * (originalPalette * (red - base[0]) + light * (tintRed ?? 0)) + grain,
+        255,
+      );
+      pixels[offset + 1] = clamp(
+        base[1] +
+          intensity * (originalPalette * (green - base[1]) + light * (tintGreen ?? 0)) +
+          grain,
+        255,
+      );
+      pixels[offset + 2] = clamp(
+        base[2] +
+          intensity * (originalPalette * (blue - base[2]) + light * (tintBlue ?? 0)) +
+          grain,
+        255,
+      );
     }
   }
 
   return pixels;
 }
 
+function readOptions(args: string[]) {
+  const { positionals, values } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      seed: { type: 'string' },
+      color: { type: 'string' },
+      size: { type: 'string', default: '1080x1920' },
+      intensity: { type: 'string', default: '1' },
+    },
+  });
+  const [output] = positionals;
+  const dimensions = /^([1-9]\d*)x([1-9]\d*)$/i.exec(values.size);
+  const width = Number(dimensions?.[1]);
+  const height = Number(dimensions?.[2]);
+  const seed = values.seed === undefined ? randomInt(0x100000000) : Number(values.seed);
+  const intensity = Number(values.intensity);
+  const color = values.color?.replace(/^#/, '');
+
+  if (!output || !output.toLowerCase().endsWith('.png') || positionals.length !== 1) {
+    throw new Error('Give one PNG output path.');
+  }
+
+  if (!dimensions || width * height > 16_777_216) {
+    throw new Error('--size must be WIDTHxHEIGHT with at most 16,777,216 pixels.');
+  }
+
+  if (
+    (values.seed !== undefined && !/^\d+$/.test(values.seed)) ||
+    !Number.isInteger(seed) ||
+    seed < 0 ||
+    seed > 0xffffffff
+  ) {
+    throw new Error('--seed must be an integer from 0 to 4294967295.');
+  }
+
+  if (!values.intensity.trim() || !Number.isFinite(intensity) || intensity < 0 || intensity > 2) {
+    throw new Error('--intensity must be a number from 0 to 2.');
+  }
+
+  if (color !== undefined && !/^[0-9a-f]{6}$/i.test(color)) {
+    throw new Error('--color must be a six-digit hex colour.');
+  }
+
+  let rgb: RGB | undefined;
+
+  if (color !== undefined) {
+    const channel = (index: number) => Number.parseInt(color.slice(index, index + 2), 16);
+    rgb = [channel(0), channel(2), channel(4)];
+  }
+
+  return { output, width, height, seed, intensity, color: rgb };
+}
+
 export function renderBackground(
-  preset: keyof typeof presets,
+  preset: Preset,
   args = process.argv.slice(2),
   usage = `node render-${preset}.ts output.png`,
 ) {
-  const [output] = args;
+  let options: ReturnType<typeof readOptions>;
 
-  if (!output || !output.toLowerCase().endsWith('.png') || args.length !== 1) {
-    console.error(`Usage: ${usage}`);
+  try {
+    options = readOptions(args);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    console.error(
+      `Usage: ${usage} [--seed INTEGER] [--color HEX] [--size WIDTHxHEIGHT] [--intensity NUMBER]`,
+    );
     process.exit(1);
   }
 
+  const { width, height, output, seed } = options;
   const result = spawnSync(
     'ffmpeg',
     [
@@ -321,7 +467,7 @@ export function renderBackground(
       resolve(output),
     ],
     {
-      input: render(presets[preset]),
+      input: render(preset, options),
       stdio: ['pipe', 'ignore', 'inherit'],
     },
   );
@@ -331,5 +477,5 @@ export function renderBackground(
     process.exit(1);
   }
 
-  console.log(`Saved ${width} × ${height} PNG to ${output}`);
+  console.log(`Saved ${width} × ${height} PNG to ${output} (seed ${seed})`);
 }

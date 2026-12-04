@@ -7,6 +7,19 @@ compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 2
 
 # Grainy backgrounds
 
+## Vary a PNG render
+
+Each PNG command chooses a fresh seed and prints it after saving. The seed varies the wave geometry and grain. Rainbow waves vary their sweep, ribbon thickness, and pockets of light. Pastel waves vary the centre, ellipse, rotation, and spacing of their bands. It changes the number, position, and shape of the lights for edge glows and streaks. Pass the same seed and options to recreate a render. Seed `2026` uses the original wave compositions.
+
+```sh
+node "$skill_dir/render-streaks.ts" ./streaks-custom.png --color ff8844 --size 1440x2560 --intensity 1.2
+node "$skill_dir/render-rainbow.ts" ./rainbow-repeat.png --seed 2026
+```
+
+- `--color` accepts a six-digit hex colour to tint wave highlights or set the light colour for edge glows and streaks. Edge glows and streaks choose a colour from their palette if you omit it. If using a leading `#`, quote the value.
+- `--size` sets the pixel dimensions. The default is `1080x1920`.
+- `--intensity` sets the strength of the light from `0` to `2`. The default is `1`.
+
 ## Iridescent rainbow waves
 
 Render a 1080 × 1920 PNG with layered rainbow contours, fine grain, and a dark lower half:
@@ -29,23 +42,23 @@ Check the thin secondary highlights along the broad bands at 100% and the fallof
 
 ## Edge glows
 
-Render a 1080 × 1920 PNG with purple or green light along the edges and an open, dark centre:
+Render a 1080 × 1920 PNG with seeded pools of light along the edges and an open, dark centre:
 
 ```sh
-node "$skill_dir/render-edge.ts" purple ./edge-purple.png
-node "$skill_dir/render-edge.ts" green ./edge-green.png
+node "$skill_dir/render-edge.ts" ./edge-purple.png --color 5c3dcd
+node "$skill_dir/render-edge.ts" ./edge-green.png --color 3b954c
 ```
 
-Check that the two glows soften into the dark centre and the reflected light adds depth near the edges.
+Check that the glows soften into the dark centre and the reflected light adds depth near the edges.
 
 ## Prismatic light streaks
 
 Render a 1080 × 1920 PNG with tapered rays, coloured fringe, diffuse halos, and small glints around a dark centre:
 
 ```sh
-node "$skill_dir/render-streaks.ts" purple ./streaks-purple.png
-node "$skill_dir/render-streaks.ts" coral ./streaks-coral.png
-node "$skill_dir/render-streaks.ts" green ./streaks-green.png
+node "$skill_dir/render-streaks.ts" ./streaks-purple.png --color 5c3dcd
+node "$skill_dir/render-streaks.ts" ./streaks-coral.png --color c94751
+node "$skill_dir/render-streaks.ts" ./streaks-green.png --color 3b954c
 ```
 
 Check the fine fringe and the glints at 100%. At composition scale, check that the rays frame the centre and the halo keeps each colour distinct.

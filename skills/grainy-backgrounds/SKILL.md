@@ -1,8 +1,8 @@
 ---
 name: grainy-backgrounds
-description: Render dark grainy backgrounds with soft fields of colour in WebGL or layered iridescent rainbow waves as a PNG. Use for grainy gradients, noise gradients, dark textured backgrounds, or Spotify Wrapped-style prismatic waves on covers, banners, heroes, slides, or posts.
+description: Render dark grainy backgrounds with soft fields of colour in WebGL or layered iridescent rainbow and pastel waves as a PNG. Use for grainy gradients, noise gradients, dark textured backgrounds, or Spotify Wrapped-style prismatic waves on covers, banners, heroes, slides, or posts.
 license: MIT
-compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.3 or later (or Bun) and ffmpeg on the PATH. Rainbow PNG export needs Node.js 24.3 or later and ffmpeg on the PATH.
+compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.3 or later (or Bun) and ffmpeg on the PATH. Wave PNG export needs Node.js 24.3 or later and ffmpeg on the PATH.
 ---
 
 # Grainy backgrounds
@@ -16,6 +16,16 @@ node "$skill_dir/render-rainbow.ts" ./rainbow-waves.png
 ```
 
 Set `skill_dir` to the path of this skill. Open the full output and zoom to 100% to check that the thin cyan reflections follow the curves and the fine grain remains visible in shadow.
+
+## Pastel waves
+
+Render a 1080 × 1920 PNG with broad cyan, violet, green, and cream bands:
+
+```sh
+node "$skill_dir/render-pastel.ts" ./pastel-waves.png
+```
+
+Check the thin secondary highlights along the broad bands at 100% and the falloff into the dark lower half at composition scale.
 
 ## Soft WebGL gradient
 

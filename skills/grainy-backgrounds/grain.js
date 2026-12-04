@@ -55,7 +55,7 @@ void main(){
 
 const rgb = (h) => {
   if (!/^#?[0-9a-f]{6}$/i.test(h)) {
-    throw new Error(`grainy-gradient: colour ${h} is not 6-digit hex`);
+    throw new Error(`grainy-backgrounds: colour ${h} is not 6-digit hex`);
   }
 
   return [0, 2, 4].map((i) => parseInt(h.replace('#', '').slice(i, i + 2), 16) / 255);
@@ -70,7 +70,7 @@ export function mountGrain(
   { colors, seed = 0, quiet = [], dpr, drift = 0.004, grain = 1 },
 ) {
   if (colors.length < 2 || colors.length > 3) {
-    throw new Error('grainy-gradient: give 2 or 3 colours');
+    throw new Error('grainy-backgrounds: give 2 or 3 colours');
   }
 
   const ratio = dpr ?? (typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1);
@@ -78,7 +78,7 @@ export function mountGrain(
 
   if (!gl) {
     const error = new Error(
-      'grainy-gradient: WebGL is not available (headless Chrome needs a GL backend such as SwiftShader or swangle). Use the CSS fallback',
+      'grainy-backgrounds: WebGL is not available (headless Chrome needs a GL backend such as SwiftShader or swangle). Use the CSS fallback',
     );
 
     error.name = 'NoWebGL';

@@ -1,11 +1,23 @@
 ---
-name: grainy-gradient
-description: A dark grainy gradient background and the WebGL shader that draws it. A near-black ground, 2 or 3 soft fields of colour taken from the product or set by hand, edges dithered into sand instead of blurred, white grain over everything, and motion so slow it looks almost still. Includes a CSS/SVG fallback and a palette picker. Use when a cover, banner, hero, post, slide, thumbnail, social image or video needs a background, when the user says "grainy gradient", "grain gradient", "noise gradient", "พื้นหลังแบบ grain", or asks for a dark background that does not look like a stock gradient or AI.
+name: grainy-backgrounds
+description: Render dark grainy backgrounds with soft fields of colour in WebGL or layered iridescent rainbow waves as a PNG. Use for grainy gradients, noise gradients, dark textured backgrounds, or Spotify Wrapped-style prismatic waves on covers, banners, heroes, slides, or posts.
 license: MIT
-compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.3 or later (or Bun) and ffmpeg on the PATH.
+compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.3 or later (or Bun) and ffmpeg on the PATH. Rainbow PNG export needs Node.js 24.3 or later and ffmpeg on the PATH.
 ---
 
-# Grainy gradient
+# Grainy backgrounds
+
+## Iridescent rainbow waves
+
+Render a 1080 × 1920 PNG with layered rainbow contours, fine grain, and a dark lower half:
+
+```sh
+node "$skill_dir/render-rainbow.ts" ./rainbow-waves.png
+```
+
+Set `skill_dir` to the path of this skill. Open the full output and zoom to 100% to check that the thin cyan reflections follow the curves and the fine grain remains visible in shadow.
+
+## Soft WebGL gradient
 
 A background, not a picture. It sits behind real work (a site, an app, a screenshot, a video) and makes that work look expensive.
 

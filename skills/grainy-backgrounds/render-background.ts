@@ -103,7 +103,51 @@ function pastel(x: number, y: number, texture: number): RGB {
   );
 }
 
-function render(wave: typeof rainbow) {
+const purple: RGB = [74, 51, 180];
+const greenTint: RGB = [69, 121, 41];
+
+function edgeLight(
+  x: number,
+  y: number,
+  texture: number,
+  field: number,
+  tint: RGB,
+  reflection: RGB,
+): RGB {
+  const haze = field * (1 + 0.16 * texture);
+  const rim =
+    glow(x, y, -0.08, 0.1 + 0.18 * x, 0.23, 0.23) + glow(x, y, 1.08, 0.89 - 0.16 * x, 0.24, 0.28);
+  const bounce = glow(x, y, 0.3, 0.33, 0.34, 0.39) * (0.78 + 0.22 * Math.sin(15 * x - 7 * y));
+  const light = 0.25 * rim + 0.12 * bounce;
+
+  return [
+    base[0] + haze * (tint[0] - base[0]) + light * reflection[0],
+    base[1] + haze * (tint[1] - base[1]) + light * reflection[1],
+    base[2] + haze * (tint[2] - base[2]) + light * reflection[2],
+  ];
+}
+
+function purpleEdge(x: number, y: number, texture: number): RGB {
+  const field =
+    0.76 * glow(x, y, -0.04, 0.04, 0.54, 0.25) +
+    0.86 * glow(x, y, 1.02, 0.92, 0.44, 0.38) +
+    0.28 * glow(x, y, 0.08, 1.05, 0.34, 0.21);
+
+  return edgeLight(x, y, texture, field, purple, [37, 77, 150]);
+}
+
+function greenEdge(x: number, y: number, texture: number): RGB {
+  const field =
+    0.53 * glow(x, y, -0.1, -0.04, 0.52, 0.25) +
+    0.46 * glow(x, y, 1.11, 0.12, 0.32, 0.34) +
+    0.48 * glow(x, y, 0.63, 1.13, 0.94, 0.22);
+
+  return edgeLight(x, y, texture, field, greenTint, [78, 131, 53]);
+}
+
+const presets = { rainbow, pastel, purple: purpleEdge, green: greenEdge };
+
+function render(sample: typeof rainbow) {
   const pixels = Buffer.alloc(width * height * 3);
   let seed = 2026;
   const random = () => {
@@ -120,7 +164,7 @@ function render(wave: typeof rainbow) {
       const texture =
         0.55 * Math.sin(x * 31 + y * 13) * Math.sin(y * 26 - x * 7) +
         0.45 * Math.sin(x * 74 - y * 47) * Math.sin(y * 58 + x * 18);
-      const [red, green, blue] = wave(x, y, texture);
+      const [red, green, blue] = sample(x, y, texture);
       const noise = Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
       const grain = noise * 4.2 * (1.15 + (0.95 * Math.max(red, green, blue)) / 255);
       const offset = (row * width + column) * 3;
@@ -134,11 +178,15 @@ function render(wave: typeof rainbow) {
   return pixels;
 }
 
-export function renderWave(preset: 'rainbow' | 'pastel') {
-  const output = process.argv[2];
+export function renderBackground(
+  preset: keyof typeof presets,
+  args = process.argv.slice(2),
+  usage = `node render-${preset}.ts output.png`,
+) {
+  const [output] = args;
 
-  if (!output || !output.toLowerCase().endsWith('.png') || process.argv.length !== 3) {
-    console.error(`Usage: node render-${preset}.ts output.png`);
+  if (!output || !output.toLowerCase().endsWith('.png') || args.length !== 1) {
+    console.error(`Usage: ${usage}`);
     process.exit(1);
   }
 
@@ -167,7 +215,7 @@ export function renderWave(preset: 'rainbow' | 'pastel') {
       resolve(output),
     ],
     {
-      input: render(preset === 'rainbow' ? rainbow : pastel),
+      input: render(presets[preset]),
       stdio: ['pipe', 'ignore', 'inherit'],
     },
   );

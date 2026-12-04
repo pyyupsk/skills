@@ -1,3 +1,3 @@
-import { renderWave } from './render-waves.ts';
+import { renderBackground } from './render-background.ts';
 
-renderWave('pastel');
+renderBackground('pastel');

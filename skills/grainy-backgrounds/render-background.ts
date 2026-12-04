@@ -127,13 +127,16 @@ function edgeLight(
   ];
 }
 
-function purpleEdge(x: number, y: number, texture: number): RGB {
-  const field =
+function purpleField(x: number, y: number) {
+  return (
     0.76 * glow(x, y, -0.04, 0.04, 0.54, 0.25) +
     0.86 * glow(x, y, 1.02, 0.92, 0.44, 0.38) +
-    0.28 * glow(x, y, 0.08, 1.05, 0.34, 0.21);
+    0.28 * glow(x, y, 0.08, 1.05, 0.34, 0.21)
+  );
+}
 
-  return edgeLight(x, y, texture, field, purple, [37, 77, 150]);
+function purpleEdge(x: number, y: number, texture: number): RGB {
+  return edgeLight(x, y, texture, purpleField(x, y), purple, [37, 77, 150]);
 }
 
 function greenEdge(x: number, y: number, texture: number): RGB {
@@ -145,7 +148,110 @@ function greenEdge(x: number, y: number, texture: number): RGB {
   return edgeLight(x, y, texture, field, greenTint, [78, 131, 53]);
 }
 
-const presets = { rainbow, pastel, purple: purpleEdge, green: greenEdge };
+const raySpecs = [
+  [-2.77, 0.34, 0.82, 0.023, 0.84],
+  [-2.4, 0.45, 0.82, 0.02, 0.75],
+  [-1.88, 0.48, 0.95, 0.03, 1],
+  [-1.43, 0.56, 0.91, 0.017, 0.49],
+  [-1.19, 0.44, 0.91, 0.02, 0.81],
+  [-0.91, 0.56, 0.98, 0.023, 0.89],
+  [-0.59, 0.4, 0.73, 0.019, 0.65],
+  [0.14, 0.35, 0.72, 0.019, 0.6],
+  [0.49, 0.49, 0.84, 0.018, 0.51],
+  [1.36, 0.65, 1.16, 0.027, 1],
+  [2.13, 0.68, 1.1, 0.023, 0.57],
+  [2.72, 0.22, 0.46, 0.019, 0.89],
+] as const;
+
+const rays = raySpecs.map(([angle, start, end, thickness, strength]) => ({
+  alongX: Math.cos(angle),
+  alongY: Math.sin(angle),
+  start,
+  length: end - start,
+  width: thickness,
+  strength,
+}));
+
+const glints = [
+  [0.82, 0.14, 0.004, 0.46],
+  [0.93, 0.28, 0.002, 0.24],
+  [0.87, 0.34, 0.004, 0.35],
+  [0.13, 0.22, 0.003, 0.3],
+  [0.09, 0.59, 0.003, 0.26],
+  [0.88, 0.67, 0.003, 0.35],
+] as const;
+
+function streaks(tint: RGB) {
+  const ramp: readonly RGB[] = [
+    base,
+    tint,
+    [tint[0] * 1.26, tint[1] * 1.26, tint[2] * 1.26],
+    [132, 170, 64],
+    [55, 187, 126],
+    [105, 137, 240],
+    [183, 239, 246],
+  ];
+
+  return (x: number, y: number): RGB => {
+    const dx = x - 0.51;
+    const dy = (y - 0.43) * 1.74;
+    let beam = 0;
+    let bloom = 0;
+    let fringe = 0;
+
+    for (const ray of rays) {
+      const forward = dx * ray.alongX + dy * ray.alongY;
+      const t = (forward - ray.start) / ray.length;
+
+      if (t <= 0 || t >= 1) {
+        continue;
+      }
+
+      const across = -dx * ray.alongY + dy * ray.alongX;
+      const strength = Math.sin(Math.PI * t) * ray.strength;
+      beam = Math.max(beam, falloff(across / (ray.width * (0.13 + 0.87 * t))) * strength);
+      bloom += falloff(across / (ray.width * (1 + 2 * t))) * strength;
+      fringe = Math.max(
+        fringe,
+        falloff((across - ray.width * 0.47 * t) / (ray.width * 0.55)) * strength,
+      );
+    }
+
+    let sparkle = 0;
+
+    for (const [cx, cy, radius, power] of glints) {
+      sparkle +=
+        power *
+        (glow(x, y, cx, cy, radius, radius * 0.57) +
+          0.24 * glow(x, y, cx, cy, radius * 3, radius * 1.5));
+    }
+
+    const halo = 0.86 * clamp(purpleField(x, y) + 0.31 * glow(x, y, 1, 0.17, 0.33, 0.38), 1);
+    const diffuse = bloom * 0.29 + sparkle;
+    const chromatic = fringe * 0.15;
+    const [red, green, blue] = colorize(clamp(beam * 1.06, 1), ramp, 0, 0, 0);
+    const mix = clamp(beam * 2.25, 1);
+
+    return [
+      (base[0] + halo * (tint[0] - base[0]) + diffuse * tint[0] + chromatic * 62) * (1 - mix) +
+        red * mix,
+      (base[1] + halo * (tint[1] - base[1]) + diffuse * tint[1] + chromatic * 119) * (1 - mix) +
+        green * mix,
+      (base[2] + halo * (tint[2] - base[2]) + diffuse * tint[2] + chromatic * 147) * (1 - mix) +
+        blue * mix,
+    ];
+  };
+}
+
+const presets = {
+  rainbow,
+  pastel,
+  purple: purpleEdge,
+  green: greenEdge,
+  'streaks-purple': streaks(purple),
+  'streaks-coral': streaks([172, 62, 66]),
+  'streaks-green': streaks(greenTint),
+};
 
 function render(sample: typeof rainbow) {
   const pixels = Buffer.alloc(width * height * 3);

@@ -1,6 +1,6 @@
 ---
 name: grainy-backgrounds
-description: Render dark grainy backgrounds with soft fields of colour in WebGL, or layered iridescent waves and edge glows as PNGs. Use for grainy gradients, noise gradients, dark textured backgrounds, or Spotify Wrapped-style prismatic waves on covers, banners, heroes, slides, or posts.
+description: Render dark grainy backgrounds with soft fields of colour in WebGL, or layered iridescent waves, edge glows, and radial light streaks as PNGs. Use for grainy gradients, noise gradients, dark textured backgrounds, or Spotify Wrapped-style prismatic waves on covers, banners, heroes, slides, or posts.
 license: MIT
 compatibility: grain.js needs a browser with WebGL 1. palette.ts needs Node.js 24.3 or later (or Bun) and ffmpeg on the PATH. PNG export needs Node.js 24.3 or later and ffmpeg on the PATH.
 ---
@@ -37,6 +37,18 @@ node "$skill_dir/render-edge.ts" green ./edge-green.png
 ```
 
 Check that the two glows soften into the dark centre and the reflected light adds depth near the edges.
+
+## Prismatic light streaks
+
+Render a 1080 × 1920 PNG with tapered rays, coloured fringe, diffuse halos, and small glints around a dark centre:
+
+```sh
+node "$skill_dir/render-streaks.ts" purple ./streaks-purple.png
+node "$skill_dir/render-streaks.ts" coral ./streaks-coral.png
+node "$skill_dir/render-streaks.ts" green ./streaks-green.png
+```
+
+Check the fine fringe and the glints at 100%. At composition scale, check that the rays frame the centre and the halo keeps each colour distinct.
 
 ## Soft WebGL gradient
 

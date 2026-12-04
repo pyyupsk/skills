@@ -24,12 +24,12 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ### Design
 
-| Skill                                               | What it does                                                                                    | Needs                                            |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                  | Node, ffmpeg for images                          |
-| [`design-director`](skills/design-director)         | Turns a web design brief into a working interface with desktop and mobile review                | Node, Playwright and Chromium for browser checks |
-| [`grainy-backgrounds`](skills/grainy-backgrounds)   | Soft grainy WebGL gradients and PNG backgrounds with iridescent waves or edge glows             | WebGL, Node and ffmpeg                           |
-| [`tailwind-rules`](skills/tailwind-rules)           | Tailwind v4 classes the design-system way: tokens, variants, no raw colours or arbitrary values | Nothing                                          |
+| Skill                                               | What it does                                                                                        | Needs                                            |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                      | Node, ffmpeg for images                          |
+| [`design-director`](skills/design-director)         | Turns a web design brief into a working interface with desktop and mobile review                    | Node, Playwright and Chromium for browser checks |
+| [`grainy-backgrounds`](skills/grainy-backgrounds)   | Soft grainy WebGL gradients and PNG backgrounds with iridescent waves, edge glows, or light streaks | WebGL, Node and ffmpeg                           |
+| [`tailwind-rules`](skills/tailwind-rules)           | Tailwind v4 classes the design-system way: tokens, variants, no raw colours or arbitrary values     | Nothing                                          |
 
 ### Motion and video
 

@@ -131,7 +131,7 @@ const stop = animate(canvas, draw); // a live page (see below)
   Pass the same `dpr` to `mountGrain` so the grain keeps its size.
 
 - Mobile GPUs: one full-screen pass with no textures is cheap, but pixel count is the cost. Cap the ratio at 2, and on a large hero cap total pixels near 1920 x 1080 x 4.
-- A page builds a new WebGL context each time it mounts. Browsers keep only about 16 live contexts, so call `draw.destroy()` on unmount.
+- A page builds a new WebGL context each time it mounts. Browsers keep only a few live contexts (about 16 on desktop Chrome, 8 on Android), so call `draw.destroy()` on unmount.
 
 ### CSS fallback
 
@@ -145,7 +145,7 @@ Move the gradient centres to suit the layout. Keep the middle and the text dark.
 - Draw synchronously each frame, before the frame is captured. In Remotion, mount once in a `useLayoutEffect` keyed on the options, call `draw(frame / durationInFrames, frame)` in `useLayoutEffect`, and call `draw.destroy()` in the cleanup.
 - Headless Chrome needs a GL backend for WebGL. With no GPU (CI, servers, Lambda) use SwiftShader through ANGLE: in Remotion, `--gl=swangle` or `chromiumOptions: { gl: 'swangle' }`. In Playwright or Puppeteer, launch with `--use-angle=swiftshader --enable-unsafe-swiftshader`.
 - The shader uses `preserveDrawingBuffer: true` so screenshots and frame capture see the image.
-- Grain is costly to encode, because noise does not compress. A 6 second 2160 x 2700 loop is 40 to 100 MB in H.264 at `-crf 20`. With x264, add `-tune grain` so the encoder keeps the grain instead of smearing it, and raise the crf if the file must be smaller. AV1 film grain synthesis (`--film-grain` in SVT-AV1) cuts size a lot, but it removes this grain and adds its own, so the look changes. Use it only when size matters more than the exact grain.
+- Grain is costly to encode, because noise does not compress. A 6 second 2160 x 2700 loop is 40 to 100 MB in H.264 at `-crf 20`. With x264, add `-tune grain` so the encoder keeps the grain instead of smearing it, and raise the crf if the file must be smaller. AV1 film grain synthesis in SVT-AV1 needs two flags: `--film-grain <1-50> --film-grain-denoise 1` removes this grain before encoding and adds its own on playback, so the look changes. Use it only when size matters more than the exact grain. `--film-grain` alone does not remove the source grain, so synthetic grain lands on top of it.
 - Platforms re-encode uploads and smear fine grain. Check the uploaded result, not only the local file.
 - Platforms crop. A banner often shows only a middle band of its file on a phone. Keep text and the main work inside the part that shows.
 

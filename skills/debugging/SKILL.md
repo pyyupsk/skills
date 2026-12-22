@@ -72,8 +72,8 @@ If the bug is in production, reproduce against the real system with read-only ca
 
   ```sh
   go test -run TestX -count=500 -race ./pkg
-  for i in $(seq 200); do npx vitest run -t "name" || break; done
-  pytest tests/test_x.py --count=200 -x   # needs pytest-repeat
+  f=0; for i in $(seq 200); do npx vitest run -t "name" || f=$((f+1)); done; echo "$f of 200 failed"
+  pytest tests/test_x.py --count=200   # needs pytest-repeat
   ```
 
 - Run the test alone and with the full suite. Pass alone and fail in the suite means shared state: order dependence, leaked globals, a shared database, a fixed port, a temp file.

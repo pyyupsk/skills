@@ -15,8 +15,8 @@ A review by an agent finds rule violations. It cannot tell you if a person finds
 | ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------- |
 | What goes wrong, and why?                              | Qualitative, moderated, think-aloud           | 5 per similar group (finds about 85% of problems) |
 | Same, 2 or 3 user groups                               | Qualitative                                   | 3 to 4 per group                                  |
-| How good is it, in numbers? Benchmark, before vs after | Quantitative, no think-aloud                  | 20 or more, NN/g says often 30+                   |
-| Is A better than B?                                    | Quantitative, each user sees one design       | 20 or more per design for most differences        |
+| How good is it, in numbers? Benchmark, before vs after | Quantitative, no think-aloud                  | 40 for most studies. 30 or 20 accepts more risk   |
+| Is A better than B?                                    | Quantitative, each user sees one design       | 40 or more per design. 20 finds only large gaps   |
 | Does the navigation start right?                       | First-click test on a screenshot or prototype | 20 or more                                        |
 
 Run 3 rounds of 5 with fixes between them, not one round of 15. The 85% figure holds only when users are similar.
@@ -31,7 +31,7 @@ Write the plan in the project, for example `usability/<flow>-<YYYY-MM-DD>.md`:
 - Users: who, and which groups. Recruit real or likely users, not teammates. Users in one group are similar (same device, same experience level). Recruit 1 extra per 5 for no-shows.
 - Tasks: 3 to 5. For quantitative tests, randomize task order per user. Rules:
   - Start from a real user goal and give a short reason ("Your sister moved. Send her order to the new address").
-  - Give every detail the user needs (names, dates, amounts). Use made-up test data, never the user's own.
+  - Give every detail the user needs (names, dates, amounts). Use made-up test data, so no personal data ends up in the notes or the recording.
   - Do not name the button, menu or page. Do not list steps.
   - Ask the user to do it, not to describe it.
   - One clear end state per task, so success is easy to code.
@@ -98,9 +98,10 @@ It adds a note when a group (or the whole test, with no groups) has fewer than 5
 - Fix by stuck notes first. A problem that 2 of 5 users hit is real, even if the rate looks fine.
 - Rate each problem: 4 catastrophe (fix before release), 3 major, 2 minor, 1 cosmetic. Base it on how many users hit it, how hard it was to get past, and whether it repeats. Better: average ratings from 3 people.
 - Report the interval, not only the rate. 4 of 5 is 36% to 98%. Do not claim "80% success" from 5 users.
+- With 20 users per design, a true gap of 78% against 58% success is missed about 7 times in 10.
 - A p-value of 0.05 or more, or a difference interval that includes 0, means no reliable difference. It does not prove the designs are equal.
-- When success and SEQ disagree, trust success. About 14% of users who fail still rate the task easy.
-- A first click on the right path ends in success about 87% of the time, a wrong first click about 46%. Fix wrong first clicks first.
+- When success and SEQ disagree, trust success. About 14% of users who fail still give the task the easiest rating, and more rate it fairly easy.
+- In scenario tests, a first click on the right path ended in success about 87% of the time, a wrong first click about 46%. On live sites the gap was smaller (78% and 70%). Fix wrong first clicks first.
 - SUS is not a percent. 68 is average. Below about 51.7 is an F.
 - Change one thing, then test again with new users.
 
@@ -119,4 +120,4 @@ Test with disabled users in addition to automated checks. They find problems oth
 - Disclosure deeper than 2 levels usually tests badly. A dense screen can be right for expert users, so test with the real audience.
 - Run `node --test` in this folder after you change `score.ts`.
 
-Sources: <https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/>, <https://www.nngroup.com/articles/quant-vs-qual/>, <https://www.nngroup.com/articles/task-scenarios-usability-testing/>, <https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/>, <https://measuringu.com/interpret-sus-score/>, <https://measuringu.com/average-times/>, <https://measuringu.com/seq10/>, <https://measuringu.com/task-completion/>, <https://measuringu.com/ab-testing/>, <https://measuringu.com/first-click/>
+Sources: <https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/>, <https://www.nngroup.com/articles/quant-vs-qual/>, <https://www.nngroup.com/articles/summary-quant-sample-sizes/>, <https://www.nngroup.com/articles/task-scenarios-usability-testing/>, <https://www.nngroup.com/articles/how-to-rate-the-severity-of-usability-problems/>, <https://measuringu.com/interpret-sus-score/>, <https://measuringu.com/average-times/>, <https://measuringu.com/seq10/>, <https://measuringu.com/task-completion/>, <https://measuringu.com/ab-testing/>, <https://measuringu.com/first-click/>, <https://measuringu.com/first-choice/>, <https://measuringu.com/failed-sat/>

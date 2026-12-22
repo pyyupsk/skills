@@ -64,7 +64,7 @@ Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math e
 
 ## 5. Accessibility
 
-- Flashing (WCAG 2.3.1, Level A): no more than 3 flashes in any one second. A flash is a pair of opposite luminance changes of 10% or more where the darker state is below 0.80 relative luminance. Saturated red flashes count separately and are worse. A flash that covers less than 25% of a 10 degree field of view (about 341x256 px at 1024x768) passes. Check flash frames, strobes, glitch cuts, `pushCut`, color-burn flashes and beat-synced light pulses. Step through frames in the hottest second.
+- Flashing (WCAG 2.3.1, Level A): no more than 3 flashes in any one second. A flash is a pair of opposite luminance changes of 10% or more where the darker state is below 0.80 relative luminance. Saturated red flashes count separately and are worse. A flash passes when it covers less than 25% of any 10 degree field of view. At 1024x768 that field is 341x256 px, so the limit is about 21,800 square px. Check flash frames, strobes, glitch cuts, `pushCut`, color-burn flashes and beat-synced light pulses. Step through frames in the hottest second.
 - Captions for every spoken word, burned in for social. Ship a sidecar `.srt`/`.vtt` where the platform accepts it.
 - Key information is never in color alone. Pair color with shape, label or position.
 - No important text faster than the reading-time rule above.

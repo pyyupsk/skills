@@ -6,7 +6,7 @@
 2. Three.js and 3D
 3. Lottie and SVG
 4. Blender
-5. Video models (Seedance, Veo, Kling, Higgsfield, etc.)
+5. Video models (Seedance, Kling, Gemini Omni, Higgsfield, etc.)
 6. Mixing: video model + Remotion overlay
 7. What a chat-only environment can and cannot do
 
@@ -62,7 +62,9 @@ Use when true 3D/physically based look is required. Claude writes `bpy` scripts:
 
 Claude's job: write the brief. The user's connected tool renders. Typical flow: system -> timestamped prompt -> (optional storyboard image) -> approve -> generate. Generation costs credits and re-generation costs the same, so approve the text first.
 
-### Prompt structure (per generation, 6-25s)
+Clip length depends on the model, from about 3 s to 45 s in late 2026. Check the limit before you write the beats. The Gemini API shut down its Veo models in 2026 and names `gemini-omni-1.2-flash` as the replacement. Veo 3.1 stays on Google Cloud.
+
+### Prompt structure (per generation)
 
 ```text
 PREMISE: one block, what the piece is about and the feeling.

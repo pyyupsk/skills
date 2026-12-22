@@ -14,30 +14,31 @@ Platforms change their limits often. These numbers were checked in late 2026. Be
 
 Default for every target: MP4, H.264, `yuv420p`, AAC 48 kHz, BT.709 color, constant fps. Design at 1080 on the short side and use `--scale` for larger output.
 
-| Target                    | Size                                              | fps                                    | Limits and notes                                                                                                         |
-| ------------------------- | ------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| YouTube                   | 1920x1080 (16:9), 3840x2160 for 4K                | match the source: 24, 25, 30, 50 or 60 | 1080p SDR bitrate: 8 Mbps at 24-30 fps, 12 Mbps at 48-60 fps. 4K: 35-45 Mbps / 53-68 Mbps. Audio AAC-LC stereo 384 kbps. |
-| YouTube Shorts            | 1080x1920 (9:16)                                  | 30 or 60                               | Same encode as YouTube.                                                                                                  |
-| Instagram Reels / Stories | 1080x1920 (9:16)                                  | 30                                     | Meta recommends 1440x2560 for ads. Feed portrait is 1080x1350 (4:5).                                                     |
-| TikTok                    | 1080x1920 (9:16)                                  | 30 or 60                               | H.264.                                                                                                                   |
-| X                         | 1920x1080, 1080x1080, or portrait up to 1200x1920 | max 40 on web upload                   | Max 25 Mbps. Free accounts: 140 s, 512 MB. H.265 is rejected.                                                            |
-| LinkedIn (organic)        | 1920x1080, 1080x1080, 1080x1350, 1080x1920        | 10-60                                  | 3 s to 15 min, max 5 GB, max 30 Mbps. Ads: MP4, max 500 MB, under 30 fps.                                                |
-| Web hero loop             | 1920x1080 or smaller                              | 30                                     | MP4 H.264 plus WebM VP9 fallback, no audio, target under 5 MB.                                                           |
-| GIF                       | 480-800 px wide                                   | 12-15 (`--every-nth-frame=2` from 30)  | No audio. Use MP4 where the host plays it.                                                                               |
+| Target                    | Size                                              | fps                                    | Limits and notes                                                                                                                       |
+| ------------------------- | ------------------------------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| YouTube                   | 1920x1080 (16:9), 3840x2160 for 4K                | match the source: 24, 25, 30, 50 or 60 | 1080p SDR bitrate: 8 Mbps at 24-30 fps, 12 Mbps at 48-60 fps. 4K: 35-45 Mbps / 53-68 Mbps. Audio AAC-LC stereo 384 kbps.               |
+| YouTube Shorts            | 1080x1920 (9:16)                                  | 30 or 60                               | Same encode as YouTube.                                                                                                                |
+| Instagram Reels / Stories | 1080x1920 (9:16)                                  | 30                                     | Meta recommends 1440x2560 for ads. Feed portrait is 1080x1350 (4:5).                                                                   |
+| TikTok                    | 1080x1920 (9:16)                                  | 30 or 60                               | H.264.                                                                                                                                 |
+| X                         | 1920x1080, 1080x1080, or portrait up to 1200x1920 | max 40 on web upload                   | Max 25 Mbps. Free accounts: 140 s, 512 MB. H.265 is rejected. Not confirmed on X's help page. API uploads: max 60 fps, 20 min, 512 MB. |
+| LinkedIn (organic)        | 1920x1080, 1080x1080, 1080x1350, 1080x1920        | 10-60                                  | 3 s to 15 min, max 5 GB, max 30 Mbps. Ads: MP4, max 500 MB, under 30 fps.                                                              |
+| Web hero loop             | 1920x1080 or smaller                              | 30                                     | MP4 H.264 plus WebM VP9 fallback, no audio, target under 5 MB.                                                                         |
+| GIF                       | 480-800 px wide                                   | 12-15 (`--every-nth-frame=2` from 30)  | No audio. Use MP4 where the host plays it.                                                                                             |
 
 ## 2. Safe zones for vertical video (1080x1920)
 
 Platform UI covers the top (account name, ad label), the bottom (caption, CTA) and a right column (like, comment, share).
 
-| Use                                                     | Top | Bottom | Left | Right                                        |
-| ------------------------------------------------------- | --- | ------ | ---- | -------------------------------------------- |
-| Ads on Reels / Stories (Meta Ads Guide: 14% / 35% / 6%) | 269 | 672    | 65   | 65                                           |
-| TikTok in-feed ads                                      | 240 | 660    | 120  | 120, plus a 300 px icon column below y = 840 |
-| YouTube Shorts                                          | 288 | 672    | 48   | 192                                          |
-| Organic posts on all three (measured, not published)    | 250 | 420    | 60   | 140                                          |
+| Use                                                     | Top | Bottom | Left | Right                                       |
+| ------------------------------------------------------- | --- | ------ | ---- | ------------------------------------------- |
+| Ads on Reels / Stories (Meta Ads Guide: 14% / 35% / 6%) | 269 | 672    | 65   | 65                                          |
+| TikTok in-feed ads                                      | 240 | 660    | 120  | 120, and 300 in total below y = 840 (icons) |
+| YouTube Shorts                                          | 288 | 672    | 48   | 192                                         |
+| Organic posts on all three (measured, not published)    | 250 | 420    | 60   | 140                                         |
 
 Rules:
 
+- TikTok publishes its zone as template files, not as numbers. The TikTok row comes from third-party measurements. Check an ad against the current template.
 - For ads, or one master for every platform, use the conservative row: keep key text between y = 270 and y = 1250.
 - For organic posts, the measured row is enough.
 - Background and motion can fill the whole frame. Only text, logos and faces need the safe area.

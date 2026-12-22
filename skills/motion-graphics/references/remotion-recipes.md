@@ -364,6 +364,6 @@ License: Remotion is free for individuals and for companies of up to 3 people. L
 - Memoize generated geometry (`useMemo`). Do not recompute noise grids per element.
 - Cap particles: a few hundred DOM nodes, thousands on canvas.
 - Use `<Img>` from `remotion` (it waits for load) and size images to their display size.
-- `--image-format=jpeg` (default) is faster than `png`. Use `png` only for alpha. VP8 and VP9 encode slowly.
+- Since v4.0.534, video renders on Apple Silicon (macOS 15+), most Linux and Lambda pass frames through shared memory, and `--image-format` has no effect there. On Windows, on Intel Macs and for GIFs, `--image-format=jpeg` (default) is faster than `png`. Use `png` there only for alpha. VP8 and VP9 encode slowly.
 - Find slow frames with `--log=verbose`. Tune `--concurrency` with `npx remotion benchmark` under a memory cap (`references/render-safely.md`). The first frames per tab are slow by nature.
 - While iterating, preview with `--scale=0.5` and `--frames=<range>`.

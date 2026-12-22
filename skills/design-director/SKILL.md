@@ -1,6 +1,8 @@
 ---
 name: design-director
 description: Design, redesign, or refine web interfaces with product-specific art direction and browser evidence. Use for landing pages, app screens, or visual UI changes that need a coherent design system, a working primary action, and desktop and mobile before-and-after review.
+license: MIT
+compatibility: The bundled scripts need Node.js 24.3 or later (it runs .ts files directly). check.ts and record.ts also need Playwright with Chromium.
 ---
 
 # Design Director

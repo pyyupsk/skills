@@ -1,6 +1,7 @@
 ---
 name: design-references
 description: Find and inspect frontend design references before choosing a design direction. Use when a user asks for UI inspiration, refs, blocks or components from 21st.dev, or when a web design task needs examples for a specific layout or interaction.
+license: MIT
 ---
 
 # Design references

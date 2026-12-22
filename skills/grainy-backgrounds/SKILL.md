@@ -67,7 +67,7 @@ Check the fine fringe and the glints at 100%. At composition scale, check that t
 
 A background, not a picture. It sits behind real work (a site, an app, a screenshot, a video) and makes that work look expensive.
 
-## What it looks like
+### What it looks like
 
 - Near black ground, `#050505`. Not navy, not charcoal, not a colour with black mixed in.
 - 2 or 3 large soft fields of colour. They sit near the edges and corners, and often run past them. The middle and the text stay dark.
@@ -79,7 +79,7 @@ A background, not a picture. It sits behind real work (a site, an app, a screens
 
 The work in front of it is flat: a screenshot or a recording as a plain screen with a hairline and a soft shadow, no device frame, no mockup.
 
-## Taste rules
+### Taste rules
 
 These break the look. Do not offer them.
 
@@ -90,7 +90,7 @@ These break the look. Do not offer them.
 - Purple by default, cream with terracotta, near-black with one acid accent
 - Pills, mono labels, middots (·), ALL CAPS eyebrows
 
-## How to make it
+### How to make it
 
 Copy `grain.js` from this folder into the project. It is plain WebGL 1 with no dependencies.
 
@@ -114,7 +114,7 @@ const stop = animate(canvas, draw); // a live page (see below)
 4. Check the text. Render the ground alone, measure the brightest spot behind each text block, and check contrast there. Large text needs 3:1. Use an off-white ink such as `#f4f3f1`, and the same colour at 56% for a softer note.
 5. Look at it. Serve this folder with any static server (`npx serve`) and open `preview.html?c=3c8fd3,e0b07a,1d5f8a&seed=x&w=1080&h=1350`. Add `&anim=1` to watch the loop, or `&fallback=1` to see the CSS fallback.
 
-## Live pages
+### Live pages
 
 - `animate(canvas, draw)` plays the 6 second loop. It draws one still when the user sets `prefers-reduced-motion: reduce`. It pauses while the canvas is off screen. It keys frames to the clock, so a 120 Hz screen plays at the same speed as a 60 Hz one.
 - Resize: set `canvas.width` and `canvas.height` in device pixels, then draw. The shader reads the new size on the next draw. Setting the size clears the canvas, so draw in the same task:
@@ -133,13 +133,13 @@ const stop = animate(canvas, draw); // a live page (see below)
 - Mobile GPUs: one full-screen pass with no textures is cheap, but pixel count is the cost. Cap the ratio at 2, and on a large hero cap total pixels near 1920 x 1080 x 4.
 - A page builds a new WebGL context each time it mounts. Browsers keep only about 16 live contexts, so call `draw.destroy()` on unmount.
 
-## CSS fallback
+### CSS fallback
 
 `mountGrain` throws when WebGL is missing. Catch it, and copy `fallback.css` from this folder instead. It has grain and fields, but smooth edges, not sand, and no motion. Give the element the class `grain-fallback` and set `--c0`, `--c1`, `--c2` to the three colours.
 
 Move the gradient centres to suit the layout. Keep the middle and the text dark.
 
-## Renders and video
+### Renders and video
 
 - Size the canvas in device pixels (CSS size times the render scale) and pass `dpr`. The grain then keeps its size at any scale, and a 2x render stays sharp.
 - Draw synchronously each frame, before the frame is captured. In Remotion, mount once in a `useLayoutEffect` keyed on the options, call `draw(frame / durationInFrames, frame)` in `useLayoutEffect`, and call `draw.destroy()` in the cleanup.
@@ -149,6 +149,6 @@ Move the gradient centres to suit the layout. Keep the middle and the text dark.
 - Platforms re-encode uploads and smear fine grain. Check the uploaded result, not only the local file.
 - Platforms crop. A banner often shows only a middle band of its file on a phone. Keep text and the main work inside the part that shows.
 
-## References
+### References
 
 Paper Shaders `GrainGradient` (shaders.paper.design) is a similar effect with more shapes. Use it when the project already depends on React and wants presets more than this exact look.

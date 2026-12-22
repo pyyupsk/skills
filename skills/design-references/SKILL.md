@@ -1,6 +1,6 @@
 ---
 name: design-references
-description: Find and inspect frontend design references before choosing a design direction. Use when a user asks for UI inspiration, refs, blocks or components from 21st.dev, or when a web design task needs examples for a specific layout or interaction.
+description: Find and inspect frontend design references before choosing a design direction. Research only, design-director builds the page. Use when a user asks for UI inspiration, refs, blocks or components from 21st.dev, or when a web design task needs examples for a specific layout or interaction.
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ Use live examples to make design decisions that fit the product, content, and ex
 
 ## Credits and upstream code
 
-- Never use 21st.dev copy credits, including a free allowance. Leave Copy prompt, gated copy or export, Remix, and install flows untouched on 21st.dev. Use screenshots and public preview inspection. Keep screenshots as research evidence.
+- Never spend 21st.dev copies or credits, including the free daily allowance. The same goes for its MCP server and CLI: do not fetch code by id with `find`, which is a paid retrieval on the free tier, and do not run `create`, which uses AI credits. Leave Copy prompt, gated copy or export, Remix, and install flows untouched on 21st.dev. Use screenshots and public preview inspection. Keep screenshots as research evidence.
 - Follow the original author or library link for docs, implementation details, and reuse terms. Reuse code only from an upstream source that explicitly permits the intended use. Verify the license or terms for the specific component and any assets, and preserve required notices. If permission is unclear, use the pattern as inspiration. Keep the resulting UI visually distinct unless the user owns the design or has permission to reproduce it.
 
 ## Deliver the findings

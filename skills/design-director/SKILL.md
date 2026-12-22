@@ -26,7 +26,7 @@ Match the skill's source and frontmatter `name` before loading it. Use the host'
 | Study whether people can complete a task  | [`usability-test`](https://github.com/pyyupsk/skills/tree/main/skills/usability-test)                                                | `npx skills add pyyupsk/skills --skill usability-test`                                 |
 | Extend a Tailwind v4 design system        | [`tailwind-rules`](https://github.com/pyyupsk/skills/tree/main/skills/tailwind-rules)                                                | `npx skills add pyyupsk/skills --skill tailwind-rules`                                 |
 
-Taste Skill's folder is named `taste-skill`, while its current declared name is `design-taste-frontend`. Its browser checker needs Node 22+ and Chrome, Edge, or Chromium. Impeccable's installer also offers a design hook on supported hosts. Follow the upstream instructions for the mode you use. These commands are setup options for the user. Load already-installed companions during design work.
+Taste Skill's folder is named `taste-skill`, while its current declared name is `design-taste-frontend`. Its browser checker needs Node 22+ and Chrome, Edge, or Chromium. It also declares a `Stop` hook that can run its build gate for up to 10 minutes when a turn ends. Tell the user before they install it. Impeccable's installer also offers a design hook on supported hosts. Follow the upstream instructions for the mode you use. These commands are setup options for the user. Load already-installed companions during design work.
 
 ## 1. Read the surface
 

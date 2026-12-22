@@ -119,7 +119,7 @@ Pick tools by scope: timeline orchestration, gesture feedback, or layout inspect
 | Follow-up source                                                                                  | Access at review |
 | ------------------------------------------------------------------------------------------------- | ---------------- |
 | [GSAP ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/)                             | Read             |
-| [Design Engineering](https://emilkowal.ski/skill)                                                 | Read             |
+| [Design Engineering](https://aiforui.dev/skills)                                                  | Read             |
 | [Three Scroll Worlds](https://raw.githubusercontent.com/MengTo/Skills/main/README.md)             | Read             |
 | [Refactoring UI](https://www.refactoringui.com/)                                                  | Read             |
 | [Motion Design](https://raw.githubusercontent.com/LottieFiles/motion-design-skill/main/README.md) | Read             |
@@ -128,7 +128,6 @@ Pick tools by scope: timeline orchestration, gesture feedback, or layout inspect
 | [Web Interface Guidelines](https://vercel.com/design/guidelines)                                  | Read             |
 | [Craftwork](https://craftwork.design/skill/)                                                      | Read             |
 | [Animation for interfaces](https://animations.dev/)                                               | Read             |
-| [Design Engineering skill](https://emilkowal.ski/skill)                                           | Read             |
 
 ## 9. Animation Polish
 
@@ -222,10 +221,10 @@ Loading UI isolates progress states, FormSCN shows form structure, and Remocn St
 
 Prototype loading, empty and error independently. Use product-specific examples to explain what happens next.
 
-| Follow-up source                                  | Access at review |
-| ------------------------------------------------- | ---------------- |
-| [Loading UI](https://www.loading-ui.com/)         | Read             |
-| [drawably](https://github.com/danielwh2/drawably) | Read             |
-| [FormSCN](https://www.formscn.space/)             | Read             |
-| [Icon font generator](https://fontglyph.com/)     | Read             |
-| [Remocn Studio](https://remocn.dev/)              | Read             |
+| Follow-up source                                  | Access at review           |
+| ------------------------------------------------- | -------------------------- |
+| [Loading UI](https://www.loading-ui.com/)         | Read                       |
+| [drawably](https://github.com/danielwh2/drawably) | Read                       |
+| [FormSCN](https://www.formscn.space/)             | Read                       |
+| [Icon font generator](https://fontglyph.com/)     | Error 521 in December 2026 |
+| [Remocn Studio](https://remocn.dev/)              | Read                       |

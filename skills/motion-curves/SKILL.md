@@ -1,6 +1,6 @@
 ---
 name: motion-curves
-description: Pick the speed curve (easing or spring) of a motion with the user before building it - the easings.net curves, `cruise` (slow start, steady middle, slow end) and real springs - and get it as CSS cubic-bezier or linear(), Tailwind, Web Animations, GSAP, Remotion, Motion (Framer Motion), react-spring or a JS function. Also covers duration by distance, prefers-reduced-motion and design-system tokens (Material 3, Carbon). Load this whenever you are about to make anything move that the user will see as part of the result - a scroll recording, a video, a Remotion composition, a hero or page transition, a slide, a reveal, a loop, a GSAP timeline, a CSS animation, a spring - even if the user never says "easing" or "curve". Also use when the user says "ease", "easing", "curve", "spring", "bounce", "ช้าตอนแรก", "ช้าตอนจบ", "ความเร็ว animation", "ขยับลื่นๆ", "motion feel", or pastes easings.net.
+description: Pick the speed curve (easing or spring) of a motion with the user before building it - the easings.net curves, `cruise` (slow start, steady middle, slow end) and real springs - and get it as CSS cubic-bezier or linear(), Tailwind, Web Animations, GSAP, Remotion, Motion (Framer Motion), react-spring or a JS function. A companion to motion-graphics and site-recorder, which make the video while this picks the curve. Also covers duration by distance, prefers-reduced-motion and design-system tokens (Material 3, Carbon). Load this whenever you are about to make anything move that the user will see as part of the result - a scroll recording, a video, a Remotion composition, a hero or page transition, a slide, a reveal, a loop, a GSAP timeline, a CSS animation, a spring - even if the user never says "easing" or "curve". Also use when the user says "ease", "easing", "curve", "spring", "bounce", "ช้าตอนแรก", "ช้าตอนจบ", "ความเร็ว animation", "ขยับลื่นๆ", "motion feel", or pastes easings.net.
 license: MIT
 compatibility: curves.js is plain JavaScript with no dependencies. It runs in any browser or in Node.js.
 ---
@@ -119,7 +119,13 @@ When the project uses one of these, keep its token in the code. Use the nearest 
 | Tailwind `ease-out`              | `0, 0, 0.2, 1`                       | `easeOutCubic`         |
 | CSS `ease-out`                   | `0, 0, 0.58, 1`                      | `easeOutSine`          |
 
-Material 3 expressive springs: spatial (position, size) uses `dampingRatio: 0.9` with stiffness 1400 fast, 700 default, 300 slow. Effects (color, opacity) use `dampingRatio: 1` with stiffness 3800 fast, 1600 default, 800 slow. Pass them as `spring({ stiffness, dampingRatio })`.
+Material 3 springs, as `dampingRatio` / `stiffness`. Pass them as `spring({ stiffness, dampingRatio })`:
+
+| Spring                              | Fast       | Default   | Slow      |
+| ----------------------------------- | ---------- | --------- | --------- |
+| Standard spatial (position, size)   | 0.9 / 1400 | 0.9 / 700 | 0.9 / 300 |
+| Expressive spatial                  | 0.6 / 800  | 0.8 / 380 | 0.8 / 200 |
+| Effects (color, opacity), both sets | 1 / 3800   | 1 / 1600  | 1 / 800   |
 
 ## Reduced motion
 

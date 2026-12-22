@@ -4,7 +4,7 @@ Pick one tool per file type. Point each tool at the main CSS file, so it knows t
 
 ## @shadcn/lint
 
-Six rules, made for agents. Each error names the fix from your own components, variants and theme. It runs as an ESLint plugin (ESLint 9.30 or later) or an Oxlint JS plugin (Oxlint 1.80 or later). It reads React, Vue and Svelte. It does not read `.astro` files. With Oxlint, it reads only the `<script>` block of a `.vue` file.
+Six rules, made for agents. Each error names the fix from your own components, variants and theme. It runs as an ESLint plugin (ESLint 9.30 or later) or an Oxlint JS plugin (Oxlint 1.80 or later). It reads React, Vue and Svelte. It does not read `.astro` files. With Oxlint, it reads only the `<script>` blocks of `.vue` and `.svelte` files, not the markup. Use ESLint for those.
 
 ```sh
 npm install -D @shadcn/lint eslint @typescript-eslint/parser
@@ -43,8 +43,9 @@ For `.astro`, `.vue` and `.svelte` templates, turn on full HTML support. Biome c
 
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "html": { "experimentalFullSupportEnabled": true },
+  "tailwind": { "stylesheet": "src/styles/global.css" },
   "linter": {
     "domains": { "tailwind": "all" },
     "rules": {
@@ -60,7 +61,7 @@ For `.astro`, `.vue` and `.svelte` templates, turn on full HTML support. Biome c
 }
 ```
 
-Set the top-level `tailwind.stylesheet` option to the main CSS file, so the rules know your tokens. Rules in the domain:
+Point `tailwind.stylesheet` at your main CSS file, so the rules know your tokens. Since 2.6.10, Biome reports an error if that file is missing. Rules in the domain:
 
 | Rule                            | Since  | Checks                                                                      |
 | ------------------------------- | ------ | --------------------------------------------------------------------------- |
@@ -69,11 +70,12 @@ Set the top-level `tailwind.stylesheet` option to the main CSS file, so the rule
 | `noTailwindRawColors`           | 2.5.15 | Default palette colors. `black`, `white` and `current` pass by default.     |
 | `noTailwindRestyledComponents`  | 2.6.0  | Color, typography, spacing, shape, effects and motion on a component.       |
 | `useTailwindStaticClassStrings` | 2.6.0  | Interpolated class strings.                                                 |
-| `noTailwindConflictingClasses`  | -      | Two classes that set the same property.                                     |
-| `noTailwindLegacyUtilities`     | -      | Utilities that v4 renamed or removed.                                       |
-| `noTailwindRestrictedClasses`   | -      | A class list you forbid.                                                    |
-| `useTailwindShorthandClasses`   | -      | `px-2 py-2` becomes `p-2`.                                                  |
-| `useTailwindVariablesShorthand` | -      | `bg-[var(--x)]` becomes `bg-(--x)`.                                         |
+| `noTailwindConflictingClasses`  | 2.6.9  | Two classes that set the same property.                                     |
+| `noTailwindLegacyImportant`     | 2.6.10 | `!flex` with the v3 leading `!`. v4 writes `flex!`.                         |
+| `noTailwindLegacyUtilities`     | 2.6.2  | Utilities that v4 renamed or removed.                                       |
+| `noTailwindRestrictedClasses`   | 2.6.8  | A class list you forbid.                                                    |
+| `useTailwindShorthandClasses`   | 2.5.9  | `px-2 py-2` becomes `p-2`.                                                  |
+| `useTailwindVariablesShorthand` | 2.6.5  | `bg-[var(--x)]` becomes `bg-(--x)`.                                         |
 
 `noTailwindRestyledComponents` checks capitalized names (`Button`) and custom elements (`my-button`). It skips native elements. `useTailwindStaticClassStrings` does not read JS expressions inside Vue bindings or Astro attributes.
 

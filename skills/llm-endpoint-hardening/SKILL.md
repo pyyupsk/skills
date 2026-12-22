@@ -6,7 +6,7 @@ license: MIT
 
 # LLM endpoint hardening
 
-A public AI demo is a free LLM for anyone who can call it. People want two things from it: the key, or free tokens through your endpoint. Some resell that access through reverse proxies. This is called LLMjacking. Sysdig saw one case that cost the victim more than $46,000 a day.
+A public AI demo is a free LLM for anyone who can call it. People want two things from it: the key, or free tokens through your endpoint. Some resell that access through reverse proxies. This is called LLMjacking. Sysdig calculated a worst case of more than $46,000 a day for one victim.
 
 100% protection is not possible. A real browser can pass every bot check, and a person can type by hand. The goal has two parts:
 
@@ -26,7 +26,7 @@ A public AI demo is a free LLM for anyone who can call it. People want two thing
 | Resell your endpoint as an OpenAI-compatible API | Own small request and stream format, not a pass-through of the provider API               |
 | Your price list and model catalog                | No public model list endpoint. The client never sees model ids or prices                  |
 | Tool or agent abuse (network calls, file access) | Tools defined on the server only, sandboxed, no outbound network unless the demo needs it |
-| Extract the system prompt                        | Assume it leaks. No secrets, no auth rules in it (OWASP LLM07)                            |
+| Extract the system prompt                        | Assume it leaks. No secrets, no auth rules in it (OWASP LLM08:2026)                       |
 | Hide from you                                    | Log per request with session, IP and tokens. Alert on spend and on 429 spikes             |
 
 ## Server-side rules
@@ -37,13 +37,13 @@ The browser is untrusted. Everything it sends is a suggestion at best.
 2. The server adds the system prompt. Reject any `system` or `developer` role from the client.
 3. The server picks the model from a fixed allowlist. Never read a model id from the body, a header or a query param. If the demo offers a choice, the client sends a short label (`"fast"`, `"smart"`) and the server maps it.
 4. The server defines tools. Never forward a client tool list, `tool_choice`, `response_format`, `logit_bias`, `logprobs`, `n` or `temperature` outside a fixed range.
-5. Set `max_tokens` on every call. Pick the smallest value that fits the demo.
+5. Set `max_tokens` on every call. On OpenAI the field is `max_completion_tokens`, and it also counts reasoning tokens. Pick the smallest value that fits the demo.
 6. Cap input. Characters per message, number of turns per session, total characters of history. Reject with 400 or 413 before any provider call.
 7. Do not trust client history. A client can fake assistant turns to steer the model. For a strict turn cap or strict history, keep the history on the server (a Durable Object, KV or a database keyed by session).
 8. Reply in your own format. Stream only text deltas, not the raw provider event stream. This breaks drop-in OpenAI-compatible clients and stops leaking model ids and usage data.
 9. No public model or price endpoint. If the UI needs a list, serve labels only.
 10. Check `Origin` against your own site. Scripts can fake it, but it stops other websites from using your endpoint from their visitors' browsers.
-11. Treat model output as untrusted (OWASP LLM01). Render as text or sanitized markdown. Never run it.
+11. Treat model output as untrusted (OWASP LLM10:2026). Render as text or sanitized markdown. Never run it.
 
 ## Layers, in order
 
@@ -55,7 +55,7 @@ Use Cloudflare Turnstile or Vercel BotID. The widget alone does nothing. Cloudfl
 
 - Turnstile: `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response` (the token) and `remoteip`. Check `success`, then check `hostname` and `action` match. A token is valid for 300 seconds and works once. Call `turnstile.reset()` in the browser after each message to get a new token.
 - Turnstile single-use detection is eventually consistent. Two requests a few seconds apart can both pass with one token. The rate limits below cover that gap.
-- BotID (on Vercel): call `checkBotId()` in the route handler. If `isBot` is true, return 403. Basic mode is free. Deep Analysis (Kasada) costs $1 per 1,000 calls on Pro.
+- BotID (on Vercel): call `checkBotId()` in the route handler. If `isBot` is true, return 403. List the route in the `protect` array of `initBotId()` on the client too. Without that, `checkBotId()` reports every real user as a bot. Basic mode is free. Deep Analysis (Kasada) costs $1 per 1,000 calls on Pro.
 - Do not cache a pass forever. If you trade a pass for a session cookie, sign it, bind it to the session id and expire it in minutes.
 
 ### 2. Rate limits per IP, per session, per user
@@ -70,7 +70,8 @@ Use Cloudflare Turnstile or Vercel BotID. The widget alone does nothing. Cloudfl
 A cap for the whole system, in requests or in tokens per day. This is the layer that stops a distributed attack.
 
 - Strict count: a Durable Object counter (Cloudflare recommends this for exact global limits) or a database row. Read `usage` from each response and add the tokens.
-- Cloudflare AI Gateway spend limits: dollar budgets per gateway over a fixed or rolling window, up to 20 rules. Split by a metadata key (send `cf-aig-metadata: {"session":"..."}`) for a per-session or per-user dollar budget. When hit, the gateway returns 429. It is eventually consistent, so a burst overshoots a little. It applies to BYOK traffic for models with known pricing.
+- Cloudflare AI Gateway Policies: dollar budgets per gateway, per hour, day, week or month in UTC, up to 100 policies. They replace the older spend limits (Settings, Limits, Spend). Split by a metadata key (send `cf-aig-metadata: {"session":"..."}` from the server) for a per-session or per-user budget. When a budget is used up, the gateway returns 429.
+- Policies have three gaps. Once one policy is on, a request that matches none gets 403, so add one that covers all demo traffic. If the gateway cannot read the current spend, it lets the request through. Models without known pricing do not count. The provider cap below covers the last two.
 - When the budget runs out, show a friendly "demo is full for today" page. Do not fall back to a bigger model.
 
 ### 4. Provider-side spend cap
@@ -78,7 +79,7 @@ A cap for the whole system, in requests or in tokens per day. This is the layer 
 The last line. If your code has a bug or the key leaks, this cap still holds.
 
 - One dedicated key for the demo, in its own project or workspace. Never reuse your main key.
-- OpenAI: per project, set "Monthly spend limit" and turn on "Enforce a hard limit". Without that toggle the limit only alerts. Use "Model usage" to allow only the demo model.
+- OpenAI: per project, set "Monthly spend limit" and turn on "Enforce a hard limit". Without that toggle the limit only alerts. Use "Model usage" to allow only the demo model. If your account shows a spend limit per key, set that too.
 - Anthropic: put the key in its own workspace and set a workspace monthly spend limit and rate limits. Organization limits always apply on top.
 - OpenRouter: create the key with `limit` (USD) and `limit_reset` (`daily`, `weekly` or `monthly`). If you use your own provider keys, set `include_byok_in_limit` to `true`.
 - Turn off auto-reload of prepaid credit, or set a low reload ceiling. Prepaid balance is a hard cap too.
@@ -141,7 +142,7 @@ Log one line per request:
 - [ ] Global daily budget is set and its "demo is full" page works.
 - [ ] Provider hard spend cap is on, for a dedicated key in its own project or workspace. Auto-reload is off or capped.
 - [ ] Provider model allowlist allows only the demo model.
-- [ ] `max_tokens` is set on every call.
+- [ ] `max_tokens` (`max_completion_tokens` on OpenAI) is set on every call.
 - [ ] Stream is re-encoded and `no-store`. If the tab closes, the stream stops.
 - [ ] Logs and spend alerts reach a channel you read. Kill switch tested.
 - [ ] No public endpoint lists models or prices.
@@ -153,16 +154,15 @@ Log one line per request:
 
 ## Sources
 
-- OWASP LLM10:2025 Unbounded Consumption: <https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/>
-- OWASP LLM01:2025 Prompt Injection: <https://genai.owasp.org/llmrisk/llm01-prompt-injection/>
-- OWASP LLM07:2025 System Prompt Leakage: <https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/>
+- OWASP Top 10 for LLM Applications 2026 (LLM06 Unbounded Consumption, LLM08 Hidden Context Exposure, LLM10 Improper Output Handling): <https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026/final>
 - Turnstile server-side validation: <https://developers.cloudflare.com/turnstile/get-started/server-side-validation/>
 - Workers rate limiting binding: <https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/>
 - AI Gateway rate limiting: <https://developers.cloudflare.com/ai-gateway/features/rate-limiting/>
-- AI Gateway spend limits: <https://developers.cloudflare.com/ai-gateway/features/spend-limits/>
+- AI Gateway Policies: <https://developers.cloudflare.com/ai-gateway/features/policies/>
+- AI Gateway authentication: <https://developers.cloudflare.com/ai-gateway/configuration/authentication/>
 - AI Gateway caching: <https://developers.cloudflare.com/ai-gateway/features/caching/>
-- AI Gateway custom metadata: <https://developers.cloudflare.com/ai-gateway/configuration/custom-metadata/>
-- Vercel BotID: <https://vercel.com/docs/botid>
+- AI Gateway custom metadata: <https://developers.cloudflare.com/ai-gateway/observability/custom-metadata/>
+- Vercel BotID: <https://vercel.com/docs/botid/get-started>
 - OpenAI project limits: <https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform>
 - Anthropic workspaces and spend limits: <https://platform.claude.com/docs/en/manage-claude/workspaces>
 - OpenRouter key limits: <https://openrouter.ai/docs/api-reference/api-keys/create-api-key>

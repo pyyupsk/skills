@@ -2,6 +2,7 @@
 # Workspace: Changesets opens a "Version Packages" PR. Merge it and this workflow publishes
 # every package whose version is not on npm yet, then pushes tags and GitHub releases.
 # Each package's trusted publisher on npmjs.com must name this exact file: release.yml.
+# Needs Changesets CLI v3 (@changesets/cli 3.x).
 # Pin every action to a commit SHA: run `gh act update --pin` (or pinact, or Renovate)
 # after you copy this file. The SHAs below are examples, check them before use.
 name: Release
@@ -17,34 +18,105 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: ubuntu-latest # trusted publishing needs a GitHub-hosted runner
+  # Changesets left: version. None left and a version is not on npm: publish.
+  mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+      plan: ${{ steps.mode.outputs.publish-plan-artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+
+      - id: mode
+        uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+
+  version:
+    needs: mode
+    if: needs.mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # version commit
+      pull-requests: write # the "Version Packages" PR
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+
+      - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          script: npm run version-packages
+
+  pack:
+    needs: mode
+    if: needs.mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write # version commit, tags, GitHub releases
-      pull-requests: write # the "Version Packages" PR
+      contents: read
+    outputs:
+      packages: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+      - run: npm run build --workspaces --if-present
+      - run: npm test
+
+      - id: pack
+        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.mode.outputs.plan }}
+
+  # Runs no project code: this is the only job that can get an npm token.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest # trusted publishing needs a GitHub-hosted runner
+    timeout-minutes: 10
+    permissions:
+      contents: write # tags, GitHub releases
       id-token: write # npm trusted publishing (OIDC), no NPM_TOKEN
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@latest
 
-      - run: npm ci
-      - run: npm test
-      - run: npm run build --workspaces --if-present
+      - run: npm ci --ignore-scripts # only the Changesets CLI is needed here
 
-      # No changesets left: publish. Changesets left: open or update the version PR.
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+      - uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          version-script: npm run version-packages
-          publish-script: npx changeset publish
+          pack-dir-artifact-id: ${{ needs.pack.outputs.packages }}

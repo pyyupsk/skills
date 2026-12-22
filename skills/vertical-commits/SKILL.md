@@ -67,10 +67,12 @@ Build systems together. Auth needs a database, so the database and auth land in 
 To prove the staged state runs on its own, hide the unstaged rest and try again:
 
 ```sh
-git stash push --keep-index --include-untracked
-# run the tests and the try
-git stash pop
+git stash push --keep-index --include-untracked   # must print "Saved working directory"
+# run the tests and the try, edit nothing
+git reset --hard && git stash pop --index
 ```
+
+The stash holds the staged slice too, so the reset loses nothing. If the first command did not print "Saved working directory", stop and do not run the reset. A plain `git stash pop` conflicts when staged and unstaged edits touch nearby lines.
 
 ## 4. Commit and push only when asked
 
@@ -160,7 +162,7 @@ If you notice any of these, stop and re-plan:
 - Alistair Cockburn, walking skeleton: <https://web.archive.org/web/20140329201356/http://alistair.cockburn.us/Walking+skeleton>
 - Hunt and Thomas, The Pragmatic Programmer, tip "Use Tracer Bullets to Find the Target": <https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/>
 - Kent Beck, "make the change easy, then make the easy change": <https://x.com/KentBeck/status/250733358307500032>
-- Kent Beck, Tidy First?, structure and behaviour in separate commits: <https://newsletter.kentbeck.com/p/tidy-first-example>
+- Kent Beck, structure and behaviour in separate commits: <https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes>
 - Chris Beams, How to Write a Git Commit Message: <https://cbea.ms/git-commit/>
 - Git, SubmittingPatches: <https://git-scm.com/docs/SubmittingPatches>
 - Claude Code, best practices (give a check to run, checkpoints work alongside git): <https://code.claude.com/docs/en/best-practices>

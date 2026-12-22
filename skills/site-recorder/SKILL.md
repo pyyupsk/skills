@@ -86,7 +86,7 @@ Images with `loading="lazy"` always switch to eager loading, and the script wait
 - **"the page does not scroll".** The site scrolls inside an element, not the window (common in web apps and full-page sliders). Find the element that has `overflow: auto` and pass it with `--scroller "main"`.
 - **Images pop in during the scroll.** Add `--preload`.
 - **The site uses a smooth-scroll library (Lenis, GSAP ScrollSmoother).** It works as it is: these libraries follow the native scroll position, and their `requestAnimationFrame` loop runs on the fake clock. Content that lags behind the scroll on purpose still lags, the same as in a browser.
-- **Canvas or WebGL animation.** It works when it is driven by `requestAnimationFrame` or timers, because those run on the fake clock. A worker or a `<video>` texture does not follow virtual time.
+- **Canvas or WebGL animation.** It works when it is driven by `requestAnimationFrame` or timers, because those run on the fake clock. That clock fires `requestAnimationFrame` every 16 ms, so at 60 fps a few frames get two callbacks. Motion based on time stays correct. Motion that adds a fixed step per callback runs about 4% fast. A worker or a `<video>` texture does not follow virtual time.
 - **You also need still images, such as a cover or a thumbnail.** Add `--still 0:out/first.jpg`. The frame at second 0 of a `loop` is also its last frame.
 - **The file is too big.** Raise `--crf`, use `.webm`, or set `--width`. Lower `--fps` only for a preview.
 - **The page sends you somewhere else or shows "not found".** The script warns on an HTTP error. Check the URL in a browser first. Product pages move.

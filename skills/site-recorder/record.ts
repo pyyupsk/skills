@@ -206,6 +206,13 @@ for (const [name, f] of Object.entries(EASES)) {
 // A boomerang plays frames 0..n-1, then n-2 down to 1, so the loop turns at both ends without showing a frame twice.
 const mirror = (n: number) => Array.from({ length: Math.max(0, n - 2) }, (_, i) => n - 2 - i);
 
+// the fake clock rounds a fractional step up, and that adds up to 2% drift at 60 fps
+const frameTime = (i: number) => Math.round((i * 1000) / FPS);
+
+if (frameTime(FPS * 7) !== 7000) {
+  throw new Error('frame times drift from real time');
+}
+
 if (mirror(4).join() !== '2,1' || mirror(2).length) {
   throw new Error('boomerang mirror is broken');
 }
@@ -433,12 +440,10 @@ try {
 
   const at = (v: number) => Math.min(pageH, v <= 1 ? v * pageH : v);
   const born = await page.evaluateHandle(() => new WeakMap<Animation, number>());
-  let now = 0;
   const shot = async () => {
-    const dt = 1000 / FPS;
+    const now = frameTime(n + 1);
 
-    await page.clock.runFor(dt);
-    now += dt;
+    await page.clock.runFor(now - frameTime(n));
     await page.evaluate(freeze, [born, now] as const);
     await page.screenshot({ path: frame(n++), type: 'jpeg', quality: 92 });
   };

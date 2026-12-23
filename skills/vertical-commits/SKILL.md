@@ -62,7 +62,7 @@ Build systems together. Auth needs a database, so the database and auth land in 
 
    Remove debug prints, commented-out code, secrets, stray files and edits that belong to another change. After a version change in a manifest, stage the updated lockfile too, or CI fails on a frozen install.
 
-6. Stop. Show the proposed message and wait for the user to say "commit".
+6. Stop. Show the proposed message and what a reviewer needs (see "Make it cheap to review"), and wait for the user to say "commit".
 
 To prove the staged state runs on its own, hide the unstaged rest and try again:
 
@@ -73,6 +73,16 @@ git reset --hard && git stash pop --index
 ```
 
 The stash holds the staged slice too, so the reset loses nothing. If the first command did not print "Saved working directory", stop and do not run the reset. A plain `git stash pop` conflicts when staged and unstaged edits touch nearby lines.
+
+### Make it cheap to review
+
+An agent writes a thousand lines in minutes, and a person still reads them at the same speed. So the author does the work that saves the reader time.
+
+- Aim for about 100 changed lines. Google's review guide calls that a reasonable size and 1,000 lines usually too large. Many files make a small diff hard too. Count written code only, and name generated files and lockfiles apart.
+- Read the whole diff yourself before you show it. Do not ask a person to find what you did not look for.
+- Say in a few lines: what changed for the user, which file to read first, what you tried with its output, and what you did not test or are unsure of.
+- Put risky code in its own commit and say so: money, login and permissions, deleting data, a migration, a public API. A person reads every line of that one. Another agent's review is an extra check, not a replacement.
+- If the change is too big to explain in those lines, it is too big to review. Split it.
 
 ## 4. Commit and push only when asked
 
@@ -165,4 +175,6 @@ If you notice any of these, stop and re-plan:
 - Kent Beck, structure and behaviour in separate commits: <https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes>
 - Chris Beams, How to Write a Git Commit Message: <https://cbea.ms/git-commit/>
 - Git, SubmittingPatches: <https://git-scm.com/docs/SubmittingPatches>
+- Google, small changes: <https://google.github.io/eng-practices/review/developer/small-cls.html>
+- No AI Slop manifesto, the effort of the writer against the reader: <https://gist.github.com/dexhorthy/4cc96f01be5b1208519e75dad250a948>
 - Claude Code, best practices (give a check to run, checkpoints work alongside git): <https://code.claude.com/docs/en/best-practices>

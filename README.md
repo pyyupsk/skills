@@ -54,9 +54,10 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ### Research
 
-| Skill                                     | What it does                                                                      | Needs |
-| ----------------------------------------- | --------------------------------------------------------------------------------- | ----- |
-| [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals | Node  |
+| Skill                                     | What it does                                                                                      | Needs                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------ |
+| [`usability-test`](skills/usability-test) | Plans a test with real users and scores success, time, SEQ and SUS with intervals                 | Node                     |
+| [`read-link`](skills/read-link)           | Reads a public video, post, image set or article without a login, and says what it could not read | Node, uv, ffmpeg, Chrome |
 
 Node means Node.js 24.3 or later, which runs the `.ts` scripts directly. Bun works too.
 

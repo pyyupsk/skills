@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import {
+  clock,
+  framePlan,
+  isWall,
+  parseVtt,
+  pickCaption,
+  report,
+  seconds,
+  visibleText,
+} from './read.ts';
+
+test('times go both ways and bad ones are refused', () => {
+  assert.equal(seconds('1:02:03'), 3723);
+  assert.equal(seconds('90'), 90);
+  assert.equal(clock(3723.9), '1:02:03');
+  assert.equal(clock(59), '00:59');
+  assert.throws(() => seconds('1m30'), /not a time/);
+});
+
+test('scrolling captions keep each line once', () => {
+  const vtt = `WEBVTT
+Kind: captions
+
+00:00:01.000 --> 00:00:03.000 align:start
+hello<00:00:01.500><c> there</c>
+
+00:00:03.000 --> 00:00:05.000
+hello there
+Tom &amp; Ann&#39;s 3 &lt; 5
+
+NOTE a comment
+`;
+
+  assert.deepEqual(parseVtt(vtt), [
+    { at: 1, text: 'hello there' },
+    { at: 3, text: "Tom & Ann's 3 < 5" },
+  ]);
+});
+
+test('captions prefer a person, then the spoken language, never a silent translation', () => {
+  const track = [{}];
+  const auto = { af: track, en: track, 'th-orig': track, th: track };
+
+  assert.deepEqual(pickCaption({ subtitles: { ar: track, 'en-US': track }, language: 'en' }), {
+    code: 'en-US',
+    auto: false,
+  });
+  assert.deepEqual(pickCaption({ automatic_captions: auto }), { code: 'th-orig', auto: true });
+  assert.deepEqual(pickCaption({ automatic_captions: auto }, 'en'), { code: 'en', auto: true });
+  assert.equal(pickCaption({ subtitles: { ar: track } }, 'th'), null);
+  assert.equal(pickCaption({ subtitles: { live_chat: track } }), null);
+});
+
+test('a wall is a short page, not an article about walls', () => {
+  assert.equal(isWall('Reddit - Prove your humanity. Complete the challenge below'), true);
+  assert.equal(isWall('Just a moment...'), true);
+  assert.equal(isWall(`Why sites say "prove your humanity" ${'word '.repeat(300)}`), false);
+});
+
+test('page text keeps the title and the description and drops code', () => {
+  const html = `<html><head><title>A &amp; B</title>
+    <meta content="Short text" property="og:description"></head>
+    <body><script>const no = 1</script><div>First</div><div>First</div><p>Second <b>bold</b></p></body>`;
+
+  assert.equal(visibleText(html), 'A & B\n\nShort text\n\nFirst\nSecond bold');
+});
+
+test('frames cover short and long videos within the limit', () => {
+  assert.deepEqual(framePlan(6), { step: 1.5, count: 4 });
+  assert.deepEqual(framePlan(36), { step: 3, count: 12 });
+  assert.deepEqual(framePlan(600), { step: 15, count: 40 });
+});
+
+test('the report names what was not read', () => {
+  assert.equal(
+    report([{ state: 'NOT READ', what: 'comments', note: '8 on the post' }]),
+    'NOT READ  comments: 8 on the post',
+  );
+});

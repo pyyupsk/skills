@@ -79,6 +79,18 @@ The two scripts sit in this skill folder. `${CLAUDE_SKILL_DIR}` is that folder. 
 
 5. Fix each `FAIL` by changing the token lightness, not by adding a one-off class. Run the script again for every theme.
 
+## Building a dark theme
+
+Choose dark values on their own. An inverted light theme fails in two places: the brightest text glows, and depth disappears because a shadow does not show on a dark page.
+
+1. Set the surfaces first, from the page up. Start near black, not at black, and make each raised surface lighter: page, card, popover. Shadows may stay, but the lighter surface shows the depth.
+2. Set three text levels: title, body and muted. Only the title is close to white.
+3. Measure every text level on the lightest surface it can sit on, not on the page. A raised surface takes contrast away from light text, so muted text passes on the page and fails in the popover. For example, `#8a8a8a` has 5.4:1 on `#121212` and 4.0:1 on `#2c2c2c`.
+4. Give the accent its own dark value, lighter and less saturated than the light one. `#2563eb` works on white and has only 3.6:1 on `#121212`.
+5. Group with a surface change or space before you add a border. An input keeps a solid edge of 3:1.
+
+Put each surface and text pair in the spec file, so a new surface cannot skip the check.
+
 ## Text over an image
 
 A photo, a screenshot, a video frame, a gradient or a shader has no single surface color. Text can pass on most of it and vanish where a bright patch runs under one word.

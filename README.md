@@ -12,7 +12,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ## Features
 
-- 🧩 14 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🧩 15 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
 - 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
 - 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
 - 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
@@ -50,6 +50,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 | [`llm-endpoint-hardening`](skills/llm-endpoint-hardening) | Keeps a public AI demo from leaking its key or running up the bill                              | Nothing             |
 | [`debugging`](skills/debugging)                           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once                      | Nothing             |
 | [`skill-vetting`](skills/skill-vetting)                   | Checks an agent skill before you install or update it, without running anything in it           | Node, git           |
+| [`free-tier-fit`](skills/free-tier-fit)                   | Finds which free plan limit breaks first, at how many users, and what the stack then costs      | Node, web access    |
 
 ### Research
 

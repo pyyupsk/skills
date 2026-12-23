@@ -96,7 +96,11 @@ If the bug is in production, reproduce against the real system with read-only ca
 
 - For each resource (CPU, memory, disk, network, connection pool, locks) check utilization, saturation (queued work), and errors. Saturation adds latency even when utilization looks fine.
 - Common culprits: N+1 queries, a missing index, work inside a loop that belongs outside it, unbounded growth of a cache or listener list, synchronous I/O on a hot path.
-- Rerun the same measurement after the fix and report before and after.
+- Try fixes from cheap to expensive: remove the work, do it once (batch, cache), do less of it (index, paginate, smaller payload), move it out of the request (queue). Rewrite a hot function in a faster language only when the profile still points at it after that.
+- For a slow request, count the queries. If the count grows with the number of rows, it is an N+1, however fast each query is.
+- Prove that the answer stayed the same. Before the change, record real inputs with their outputs, and add the edge cases: empty, null, the largest input, non-ASCII text. Replay them after the change and compare. A fast wrong answer is a new bug.
+- Change one thing, then repeat the first measurement at least 5 times and compare medians. Keep cold and warm runs apart. If the gain is no larger than the spread between runs, revert the change.
+- Report the number before and after, the input, the machine and the number of runs. Set the target before you start and stop when you reach it.
 
 ### Production bugs
 

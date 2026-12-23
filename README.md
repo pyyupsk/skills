@@ -12,12 +12,13 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ## Features
 
-- 🧩 13 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🧩 14 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
 - 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
 - 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
 - 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
 - 📼 A site recorder that scrolls a live page frame by frame on virtual time, so the video never stutters
 - 🚢 Small working commits, safe npm releases and a public AI demo that nobody can drain
+- 🔍 A check for third-party skills that reads every file before anything runs, then installs the exact commit it read
 - 🧪 Every script is TypeScript, runs on Node with no build step, and is tested in CI
 
 ## Skills
@@ -48,6 +49,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 | [`npm-release`](skills/npm-release)                       | Releases an npm package from GitHub Actions with trusted publishing, provenance and a changelog | npm 11.5.1+, GitHub |
 | [`llm-endpoint-hardening`](skills/llm-endpoint-hardening) | Keeps a public AI demo from leaking its key or running up the bill                              | Nothing             |
 | [`debugging`](skills/debugging)                           | Root-cause debugging: reproduce, trace, disprove each guess, then fix once                      | Nothing             |
+| [`skill-vetting`](skills/skill-vetting)                   | Checks an agent skill before you install or update it, without running anything in it           | Node, git           |
 
 ### Research
 

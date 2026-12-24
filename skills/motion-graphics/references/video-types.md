@@ -18,6 +18,8 @@ Pick the type, take its skeleton, then fill beats in the beat sheet. Durations a
 
 Types: SaaS promo, screenshots-to-video, feature highlight, website hero loop, animated ad, testimonial, comparison, product showcase, app store preview, launch teaser, integrations.
 
+For a promo or launch film, start from `product-film.md`. Use this skeleton only when the user asks for a plain feature overview.
+
 Skeleton (SaaS promo, 30-45s):
 
 1. 0-3s Hook: pain or bold claim, one word per beat

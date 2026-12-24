@@ -2,7 +2,7 @@
 name: motion-graphics
 description: Build motion graphics and animated videos with code, Remotion-first (React, TypeScript, frame-deterministic render to MP4/WebM/still). Runs a gated pipeline - brief, motion design system, beat-sheet/storyboard, build, audio sync, QA, render. Use whenever the user wants a promo, launch film, explainer, kinetic typography, logo reveal, lower thirds, data/chart animation, YouTube intro, captioned reel, product UI animation, loop/GIF, or any "make a video/animation/motion piece" request, even if they never say "motion graphics" or "Remotion". Also use to extract a reusable motion design system from a reference video, to write a timestamped prompt for a video model (Seedance, Higgsfield, Veo, Kling), or to turn an existing page, article, transcript or README into an animated video. Pair with the official Remotion agent skills for API details.
 license: MIT
-compatibility: Built for Remotion 4.0.400 or later and React. The scripts need Node.js 24.3 or later (it runs .ts files directly), or Bun.
+compatibility: Built for Remotion 4.0.400 or later and React. The scripts need Node.js 24.3 or later (it runs .ts files directly), or Bun. The sound mixer also needs ffmpeg.
 ---
 
 # Motion Graphics (Remotion-first)
@@ -29,6 +29,8 @@ If a Remotion project exists (`remotion.config.ts`, `src/Root.tsx`, or `remotion
 Official Remotion agent skills hold the API detail: `remotion-best-practices` (umbrella), `remotion-markup`, `remotion-render`, `remotion-captions`, `remotion-docs`, `remotion-maps`, `remotion-upgrade`. If they are installed, use them for API specifics and use this skill for direction, structure and QA. If not, suggest `npx remotion skills add` (inside a project) or `npx skills add remotion-dev/skills` once, then continue.
 
 ## Workflow
+
+**Promo, launch or product film? Read `references/product-film.md` before the brief.** It sets the story, the material, the voice-over and the approval gate for that type. Where it differs from the steps below, it wins. Text beats about features with placeholder UI are not an acceptable draft.
 
 ### 1. Brief card (max 3 short question rounds)
 
@@ -60,7 +62,7 @@ Fill the per-second table from `assets/beat-sheet.template.md`: time range, what
 
 ### 5. Audio
 
-Sound design is half the perceived quality. Cut on downbeats, hit SFX on impacts, duck music under voice. The beat grid workflow and the audio-reactive recipe are in `references/remotion-recipes.md` §8. If no audio is supplied, say so. Then use user-supplied or licensed tracks, or deliver silent with a cue sheet (timestamps for hits). Do not make claims about music licensing.
+Sound design is half the perceived quality. Cut on downbeats, hit SFX on impacts, duck music under voice. The beat grid workflow and the audio-reactive recipe are in `references/remotion-recipes.md` §8. If no audio is supplied, say so. Then use user-supplied or licensed tracks, or deliver silent with a cue sheet (timestamps for hits). Do not make claims about music licensing. For sound effects and a voice-over, follow `references/sound-and-voice.md` and mix with `scripts/sound.ts`.
 
 ### 6. QA (always before presenting)
 
@@ -113,6 +115,8 @@ Transcript, article, README, thread or slides to video: summarize into 5-9 beats
 
 - `references/motion-system.md`: extraction procedure, token schema, 18 style presets, example system
 - `references/move-library.md`: 12 principles, named moves by category, with Remotion hints
+- `references/product-film.md`: story, real material, style frames, voice-over, motion blur and checks for promo and launch films
+- `references/sound-and-voice.md`: sound sources and licenses, which sound for which event, the mix file, voice-over script, direction and recording
 - `references/video-types.md`: 8 families, about 54 types, beat skeletons and durations
 - `references/platform-specs.md`: sizes, fps, bitrates, safe zones, loudness and captions per platform
 - `references/brief-and-storyboard.md`: brief card, beat sheet, approval gates, client motion sheet, character sheet
@@ -120,4 +124,4 @@ Transcript, article, README, thread or slides to video: summarize into 5-9 beats
 - `references/render-safely.md`: concurrency, cache sizes, memory cap per OS and cleanup for local renders
 - `references/other-tools.md`: HTML, Three.js, Lottie, Blender, video-model prompting
 - `references/qa-checklist.md`: checks, accessibility limits and failure modes
-- `scripts/lint_determinism.ts`, `scripts/beatgrid.ts`, `assets/*` templates, `assets/LayoutCheck.tsx` (overlap, overflow, safe-area check)
+- `scripts/sound.ts` (mixes effects and voice-over), `scripts/lint_determinism.ts`, `scripts/beatgrid.ts`, `assets/*` templates, `assets/LayoutCheck.tsx` (overlap, overflow, safe-area check)

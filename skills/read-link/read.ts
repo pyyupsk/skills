@@ -16,6 +16,8 @@ import { parseArgs, promisify } from 'node:util';
 
 export type Line = { at: number; text: string };
 type Said = Line & { end: number; ratio: number };
+type Size = { width?: number; height?: number };
+type Picture = Size & { side_data_list?: { rotation?: number }[] };
 type Track = { ext?: string };
 type Thumbnail = { url: string };
 type Media = {
@@ -189,7 +191,14 @@ export function stripBand(range: string): { top: number; height: number } {
   return { top: top / 100, height: (bottom - top) / 100 };
 }
 
-export function stripRows(picture: { width?: number; height?: number }, band: number): number {
+// ffprobe gives the stored size, but ffmpeg turns the picture before it crops.
+export function upright({ width, height, side_data_list: sides = [] }: Picture): Size {
+  const turned = sides.some(({ rotation = 0 }) => Math.abs(rotation) % 180 === 90);
+
+  return turned ? { width: height, height: width } : { width, height };
+}
+
+export function stripRows(picture: Size, band: number): number {
   const strip = 640 * ((picture.height ?? 0) / (picture.width ?? 1)) * band + 3;
 
   // An agent sees a picture scaled down to about 2000 px, so a taller sheet loses small text.
@@ -493,17 +502,18 @@ class Reader {
 
     const probe: {
       format: { duration?: string };
-      streams: { codec_type: string; width?: number; height?: number }[];
+      streams: (Picture & { codec_type: string })[];
     } = JSON.parse(
       await exec('ffprobe', [
         ...flags('-v error -of json'),
         '-show_entries',
-        'format=duration:stream=codec_type,width,height',
+        'format=duration:stream=codec_type,width,height:stream_side_data=rotation',
         file,
       ]),
     );
     const duration = Number(probe.format.duration ?? 0);
-    const picture = probe.streams.find(({ codec_type: type }) => type === 'video');
+    const video = probe.streams.find(({ codec_type: type }) => type === 'video');
+    const picture = video && upright(video);
 
     if (!picture) {
       this.add('NOT READ', `${name} pictures`, 'sound only');

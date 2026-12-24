@@ -12,6 +12,7 @@ import {
   splitLoops,
   stripBand,
   stripRows,
+  upright,
   visibleText,
 } from './read.ts';
 
@@ -90,6 +91,16 @@ test('a sheet of tall strips has fewer rows', () => {
   assert.equal(stripRows({ width: 1080, height: 1920 }, 0.2), 8);
   assert.equal(stripRows({ width: 1080, height: 1920 }, 1), 1);
   assert.equal(stripRows({}, 0.2), 20);
+});
+
+test('a video turned by its metadata has the size that people see', () => {
+  const stored = { width: 1920, height: 1080 };
+  const seen = { width: 1080, height: 1920 };
+
+  assert.deepEqual(upright({ ...stored, side_data_list: [{}, { rotation: 90 }] }), seen);
+  assert.deepEqual(upright({ ...stored, side_data_list: [{ rotation: -90 }] }), seen);
+  assert.deepEqual(upright({ ...stored, side_data_list: [{ rotation: 180 }] }), stored);
+  assert.deepEqual(upright(stored), stored);
 });
 
 const said = (at: number, end: number, text: string, ratio: number) => ({ at, end, text, ratio });

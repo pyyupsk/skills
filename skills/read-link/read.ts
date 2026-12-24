@@ -15,6 +15,7 @@ import path from 'node:path';
 import { parseArgs, promisify } from 'node:util';
 
 export type Line = { at: number; text: string };
+type Said = Line & { end: number; ratio: number };
 type Track = { ext?: string };
 type Thumbnail = { url: string };
 type Media = {
@@ -46,6 +47,8 @@ const MAX_FRAMES = 40;
 const MAX_ITEMS = 20;
 const MAX_BYTES = 50_000_000;
 const THIN_PAGE_WORDS = 120;
+// Measured on Whisper small: real Thai speech reached 4.6, loops started at 8.3.
+const LOOP_RATIO = 6;
 
 const WALL =
   /prove your humanity|blocked by network security|just a moment\.\.\.|verify(ing)? (that )?you are (a )?human|performing security verification|attention required! \| cloudflare|unusual traffic from your/i;
@@ -193,6 +196,28 @@ export function stripRows(picture: { width?: number; height?: number }, band: nu
   return Math.min(20, Math.max(1, Math.floor(2000 / strip)));
 }
 
+export function splitLoops(said: Said[]): { lines: Said[]; loops: { at: number; end: number }[] } {
+  const lines: Said[] = [];
+  const loops: { at: number; end: number }[] = [];
+  let looping = false;
+
+  for (const line of said) {
+    const last = loops.at(-1);
+
+    if (line.ratio <= LOOP_RATIO) {
+      lines.push(line);
+    } else if (looping && last) {
+      last.end = line.end;
+    } else {
+      loops.push({ at: line.at, end: line.end });
+    }
+
+    looping = line.ratio > LOOP_RATIO;
+  }
+
+  return { lines, loops };
+}
+
 function findBrowser(): string | undefined {
   const names = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome'];
   const onPath = (process.env.PATH ?? '')
@@ -297,22 +322,33 @@ class Reader {
     const args = ['run', '-q', '--script', script, file, model, ...(lang ? [lang] : [])];
 
     try {
-      const heard: { language: string; sure: number; lines: Line[] } = JSON.parse(
+      const heard: { language: string; sure: number; lines: Said[] } = JSON.parse(
         await exec('uv', args, 20),
       );
+      const { lines, loops } = splitLoops(heard.lines);
 
-      // Over music alone, Whisper often invents a word or two.
-      if (heard.lines.reduce((sum, line) => sum + words(line.text), 0) < 3) {
+      for (const { at, end } of loops) {
         this.add(
           'NOT READ',
-          `${name} speech`,
-          'no speech heard, so the pictures carry the content',
+          `${name} speech ${clock(at + offset)}-${clock(end + offset)}`,
+          'Whisper could not follow it and repeated itself. If the picture has subtitles, use --strip',
         );
+      }
+
+      // Over music alone, Whisper often invents a word or two.
+      if (lines.reduce((sum, line) => sum + words(line.text), 0) < 3) {
+        if (loops.length === 0) {
+          this.add(
+            'NOT READ',
+            `${name} speech`,
+            'no speech heard, so the pictures carry the content',
+          );
+        }
 
         return;
       }
 
-      const text = heard.lines.map(({ at, text: said }) => `[${clock(at + offset)}] ${said}`);
+      const text = lines.map(({ at, text: said }) => `[${clock(at + offset)}] ${said}`);
 
       this.add(
         'TEXT',

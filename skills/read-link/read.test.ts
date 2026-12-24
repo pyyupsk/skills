@@ -9,6 +9,7 @@ import {
   pickCaption,
   report,
   seconds,
+  splitLoops,
   stripBand,
   stripRows,
   visibleText,
@@ -89,6 +90,27 @@ test('a sheet of tall strips has fewer rows', () => {
   assert.equal(stripRows({ width: 1080, height: 1920 }, 0.2), 8);
   assert.equal(stripRows({ width: 1080, height: 1920 }, 1), 1);
   assert.equal(stripRows({}, 0.2), 20);
+});
+
+const said = (at: number, end: number, text: string, ratio: number) => ({ at, end, text, ratio });
+
+test('speech that repeats itself is cut and its time is kept', () => {
+  const thai = said(30, 34, 'เรามีเรือฟริเกต', 4.58);
+  const last = said(60, 62, 'จบ', 1.7);
+
+  const { lines, loops } = splitLoops([
+    said(0, 10, 'วาวาวา', 23.9),
+    said(10, 25, 'วาวาวา', 23.9),
+    thai,
+    said(40, 55, 'ฮ่าฮ่า', 8.3),
+    last,
+  ]);
+
+  assert.deepEqual(lines, [thai, last]);
+  assert.deepEqual(loops, [
+    { at: 0, end: 25 },
+    { at: 40, end: 55 },
+  ]);
 });
 
 test('the report names what was not read', () => {

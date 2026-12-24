@@ -38,7 +38,7 @@ It exits 1 when it read nothing, and 2 when the command is wrong.
 1. Read the `TEXT` files.
 2. Open each `LOOK` file. A contact sheet goes from left to right, then down. The line gives the time of the first frame and the step.
 3. If text in a frame is too small, run again with `--from` and `--to` around that moment. For an image post, open the full size `image-NN.jpg`.
-4. If the frames show subtitles burned into the picture, read those too. Find the band they sit in, and run again on the media file that the first run saved, for example `--strip 76-84`. Each sheet holds one minute, with 3 seconds in a row. The times count from the start of that file, so add the `--from` time if the first run used one. This run gives only the strips, so keep the parts from the first run.
+4. If the frames show subtitles burned into the picture, read those too. Find the band they sit in, and run again on the media file that the first run saved, for example `--strip 76-84`. Make the band tall enough for two lines, for example `--strip 80-98`, because a band that fits one line cuts the other line off. Each sheet holds one minute, with 3 seconds in a row. The times count from the start of that file, so add the `--from` time if the first run used one. This run gives only the strips, so keep the parts from the first run.
 5. Compare the parts. Burned-in subtitles beat speech to text, above all in Thai, where `small` gets many words wrong. When the speech and the screen spell a name in two ways, trust the screen.
 
 For a video longer than 10 minutes, read the captions first. Then pick the sections where the speaker shows something.

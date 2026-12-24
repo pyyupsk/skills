@@ -176,6 +176,16 @@ export function framePlan(duration: number): { step: number; count: number } {
   return { step, count: Math.max(1, Math.ceil(duration / step)) };
 }
 
+export function stripBand(range: string): { top: number; height: number } {
+  const [, top, bottom] = (/^(\d{1,3})-(\d{1,3})$/.exec(range) ?? []).map(Number);
+
+  if (top === undefined || bottom === undefined || top >= bottom || bottom > 100) {
+    throw new Error(`"${range}" is not a strip. Use percent from the top, like 76-84`);
+  }
+
+  return { top: top / 100, height: (bottom - top) / 100 };
+}
+
 function findBrowser(): string | undefined {
   const names = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome'];
   const onPath = (process.env.PATH ?? '')
@@ -217,7 +227,14 @@ const ytdlp = (args: string[], url: string, minutes?: number) =>
     minutes,
   );
 
-type Options = { out: string; from: number; to?: number; lang?: string; model: string };
+type Options = {
+  out: string;
+  from: number;
+  to?: number;
+  lang?: string;
+  model: string;
+  strip?: ReturnType<typeof stripBand>;
+};
 
 class Reader {
   parts: Part[] = [];
@@ -357,10 +374,10 @@ class Reader {
   }
 
   async video(name: string, media: Media | null, index?: number) {
-    const { from, to } = this.options;
+    const { from, to, strip } = this.options;
     const select = index ? ['--playlist-items', String(index)] : [];
     const section = to !== undefined;
-    const hasCaptions = media !== null && (await this.captions(name, media, select));
+    const hasCaptions = media !== null && !strip && (await this.captions(name, media, select));
     const known = section ? to - from : media?.duration;
     let file = this.source;
 
@@ -453,6 +470,17 @@ class Reader {
         `${name} pictures`,
         `${clock(duration)} long. Run again with --from and --to`,
       );
+    } else if (strip) {
+      try {
+        await this.sheets(
+          `${name}-strip`,
+          ['-i', file],
+          `fps=1:start_time=0,crop=iw:ih*${strip.height}:0:ih*${strip.top},scale=640:-2,tile=3x20:padding=3`,
+          `one strip each second, 3 in a row and one minute on a sheet, the first at ${clock(from)}`,
+        );
+      } catch (error) {
+        this.add('NOT READ', `${name} strip`, reason(error));
+      }
     } else {
       const { step, count } = framePlan(duration);
       const tall = (picture.height ?? 0) > (picture.width ?? 0);
@@ -470,7 +498,7 @@ class Reader {
       }
     }
 
-    if (hasCaptions) {
+    if (hasCaptions || strip) {
       return;
     }
 
@@ -747,6 +775,7 @@ async function main() {
       lang: { type: 'string' },
       model: { type: 'string', default: 'small' },
       out: { type: 'string' },
+      strip: { type: 'string' },
     },
   });
   const [source] = positionals;
@@ -765,6 +794,7 @@ async function main() {
     process.exit(2);
   }
 
+  const strip = values.strip === undefined ? undefined : stripBand(values.strip);
   const out = path.resolve(values.out ?? mkdtempSync(path.join(tmpdir(), 'read-link-')));
 
   mkdirSync(out, { recursive: true });
@@ -775,6 +805,7 @@ async function main() {
     to,
     lang: values.lang,
     model: values.model,
+    strip,
   });
 
   await (isLink ? reader.link() : reader.video('video', null));

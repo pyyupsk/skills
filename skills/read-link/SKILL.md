@@ -25,19 +25,21 @@ It uses no login and no cookies. It prints one line for each part and saves the 
 
 It exits 1 when it read nothing, and 2 when the command is wrong.
 
-| Option                   | Use                                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `--from 3:00 --to 4:30`  | One section. Use it for a video longer than 10 minutes, or to see small text in more frames             |
-| `--lang th`              | The language of the captions or the speech. Set it when the detected language is wrong                  |
-| `--model large-v3-turbo` | Better speech to text, but slower and a larger download. Use it when `small` gets important words wrong |
-| `--out <folder>`         | A folder to keep the files in                                                                           |
+| Option                   | Use                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `--from 3:00 --to 4:30`  | One section. Use it for a video longer than 10 minutes, or to see small text in more frames              |
+| `--lang th`              | The language of the captions or the speech. Set it when the detected language is wrong                   |
+| `--model large-v3-turbo` | Better speech to text, but slower and a larger download. Use it when `small` gets important words wrong  |
+| `--strip 76-84`          | Only the band with the words burned into the video, once each second. Percent of the height from the top |
+| `--out <folder>`         | A folder to keep the files in                                                                            |
 
 ## 2. Read every part
 
 1. Read the `TEXT` files.
 2. Open each `LOOK` file. A contact sheet goes from left to right, then down. The line gives the time of the first frame and the step.
 3. If text in a frame is too small, run again with `--from` and `--to` around that moment. For an image post, open the full size `image-NN.jpg`.
-4. Compare the parts. When the speech and the screen spell a name in two ways, trust the screen, because speech to text often gets names wrong.
+4. If the frames show subtitles burned into the picture, read those too. Find the band they sit in, and run again on the media file that the first run saved, for example `--strip 76-84`. Each sheet holds one minute, with 3 seconds in a row. The times count from the start of that file, so add the `--from` time if the first run used one. This run gives only the strips, so keep the parts from the first run.
+5. Compare the parts. Burned-in subtitles beat speech to text, above all in Thai, where `small` gets many words wrong. When the speech and the screen spell a name in two ways, trust the screen.
 
 For a video longer than 10 minutes, read the captions first. Then pick the sections where the speaker shows something.
 

@@ -9,6 +9,7 @@ import {
   pickCaption,
   report,
   seconds,
+  stripBand,
   visibleText,
 } from './read.ts';
 
@@ -72,6 +73,14 @@ test('frames cover short and long videos within the limit', () => {
   assert.deepEqual(framePlan(6), { step: 1.5, count: 4 });
   assert.deepEqual(framePlan(36), { step: 3, count: 12 });
   assert.deepEqual(framePlan(600), { step: 15, count: 40 });
+});
+
+test('a strip is a band of the picture height', () => {
+  assert.deepEqual(stripBand('76-84'), { top: 0.76, height: 0.08 });
+  assert.deepEqual(stripBand('0-100'), { top: 0, height: 1 });
+  assert.throws(() => stripBand('84-76'), /not a strip/);
+  assert.throws(() => stripBand('80-120'), /not a strip/);
+  assert.throws(() => stripBand('bottom'), /not a strip/);
 });
 
 test('the report names what was not read', () => {

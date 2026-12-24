@@ -10,6 +10,7 @@ import {
   report,
   seconds,
   stripBand,
+  stripRows,
   visibleText,
 } from './read.ts';
 
@@ -81,6 +82,13 @@ test('a strip is a band of the picture height', () => {
   assert.throws(() => stripBand('84-76'), /not a strip/);
   assert.throws(() => stripBand('80-120'), /not a strip/);
   assert.throws(() => stripBand('bottom'), /not a strip/);
+});
+
+test('a sheet of tall strips has fewer rows', () => {
+  assert.equal(stripRows({ width: 640, height: 480 }, 0.18), 20);
+  assert.equal(stripRows({ width: 1080, height: 1920 }, 0.2), 8);
+  assert.equal(stripRows({ width: 1080, height: 1920 }, 1), 1);
+  assert.equal(stripRows({}, 0.2), 20);
 });
 
 test('the report names what was not read', () => {

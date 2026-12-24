@@ -186,6 +186,13 @@ export function stripBand(range: string): { top: number; height: number } {
   return { top: top / 100, height: (bottom - top) / 100 };
 }
 
+export function stripRows(picture: { width?: number; height?: number }, band: number): number {
+  const strip = 640 * ((picture.height ?? 0) / (picture.width ?? 1)) * band + 3;
+
+  // An agent sees a picture scaled down to about 2000 px, so a taller sheet loses small text.
+  return Math.min(20, Math.max(1, Math.floor(2000 / strip)));
+}
+
 function findBrowser(): string | undefined {
   const names = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'chrome'];
   const onPath = (process.env.PATH ?? '')
@@ -471,12 +478,14 @@ class Reader {
         `${clock(duration)} long. Run again with --from and --to`,
       );
     } else if (strip) {
+      const rows = stripRows(picture, strip.height);
+
       try {
         await this.sheets(
           `${name}-strip`,
           ['-i', file],
-          `fps=1:start_time=0,crop=iw:ih*${strip.height}:0:ih*${strip.top},scale=640:-2,tile=3x20:padding=3`,
-          `one strip each second, 3 in a row and one minute on a sheet, the first at ${clock(from)}`,
+          `fps=1:start_time=0,crop=iw:ih*${strip.height}:0:ih*${strip.top},scale=640:-2,tile=3x${rows}:padding=3`,
+          `one strip each second, 3 in a row and ${rows * 3} seconds on a sheet, the first at ${clock(from)}`,
         );
       } catch (error) {
         this.add('NOT READ', `${name} strip`, reason(error));

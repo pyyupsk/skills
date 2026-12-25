@@ -48,6 +48,8 @@ Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math e
 ## 3. Timing and pacing
 
 - Reading time per text beat: at least 0.3 s + 0.06 s per word, and no faster than 17-20 characters per second. Kinetic one-word beats are exempt but need at least 6-8 frames at 30 fps.
+- Reading time in Thai: Thai has no spaces between words, so do not count words. Count the characters without the vowels and tone marks above and below the line, and hold the text for at least 0.3 s + 1 s per 17 characters. For example, "ของลด 11.11 ฿-1,590" has 19 characters and needs 1.4 s. 17 is the limit for adult programs in the Netflix Thai guide, and the 0.3 s to find the text is a rule of this skill. Count with `[...text.replace(/\p{Mn}/gu, '')].length`.
+- Start the reading time when the text stops moving and is sharp. In a fast list, compute it for each item. If an item is too fast, show fewer items or make the text shorter. If you keep it on purpose, report it as a missed target.
 - Hold ratio roughly matches the system. No scene is wall-to-wall motion unless the tone demands it.
 - Energy arc exists: intro -> build -> peak -> release. Peak not at the very start unless it is a hook.
 - Transitions: varied within the allowed family, none longer than neighbors, none adjacent.

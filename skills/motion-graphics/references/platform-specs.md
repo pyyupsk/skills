@@ -77,7 +77,7 @@ Platforms turn loud uploads down. They do not turn quiet ones up. Measure: `ffmp
 
 - Most social video plays muted. Burn in captions for any video with speech.
 - Also ship a sidecar `.srt` or `.vtt` where the platform accepts it (YouTube, LinkedIn, X). Screen readers and search use it. `serializeSrt()` from `@remotion/captions` writes it.
-- Max 2 lines and about 42 characters per line. Max reading speed is 17-20 characters per second (Netflix timed-text guide).
+- Max 2 lines and about 42 characters per line. Max reading speed is 17-20 characters per second (Netflix timed-text guide). For Thai, the [Netflix Thai guide](https://partnerhelp.netflixstudios.com/hc/en-us/articles/220448308-Thai-Timed-Text-Style-Guide) gives 35 characters per line, without the marks above and below the line, and 17 characters per second.
 - Keep captions inside the safe zone. On 9:16, place them around y = 1000-1250, not at the very bottom.
 - Contrast at least 4.5:1 against what is behind the text. Use a stroke, shadow or box on busy footage.
 

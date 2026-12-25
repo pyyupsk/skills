@@ -64,6 +64,8 @@ Do not animate yet. Send both of these and wait for a yes:
 1. A beat sheet with four columns: time, picture, how it turns into the next scene, sound.
 2. Three frames at final quality: the opening, the peak and the moment after. Use the real footage, light, shadows and type.
 
+If no real person appears in the film, say so here and give the reason, for example that no clip with a usable license fits the story. Offer one version with a person, so the user can choose.
+
 Ask here about the voice-over and the formats. A rejected style frame costs minutes. A rejected film costs an hour.
 
 ## 6. Voice-over, or no voice

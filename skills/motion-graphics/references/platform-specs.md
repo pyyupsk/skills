@@ -46,6 +46,23 @@ Rules:
 
 Pass the zone to `LayoutCheck`: `<LayoutCheck safe={{ top: 269, bottom: 672, left: 65, right: 65 }}>`.
 
+### Text size of app screens (1080x1920)
+
+A phone shows the 1080 px frame about 390 points wide, so 1 point is about 2.8 px. An app screen inside a phone frame is smaller than the real app, and its labels get too small first. In one test film, a 390 px wide app filled 780 px of the frame. Its small labels became about 22 px, which is 8 points on the phone of the viewer.
+
+| Text in the app screen                                | Minimum height of the font in the frame |
+| ----------------------------------------------------- | --------------------------------------- |
+| Text that the story needs: an amount, a button, a row | 44 px (16 points)                       |
+| Other text that stays sharp                           | 30 px (11 points)                       |
+| Text under 30 px                                      | Crop it out, blur it or cover it        |
+
+These limits are a rule of this skill, not of a platform. 11 points is also the smallest text size in Apple's design guidelines for iOS.
+
+- Compute it before you build: font size in the app x width of the screen in the frame / width of the app viewport. For example, 16 px x 780 / 390 = 32 px, which is too small for text that the story needs.
+- If the text is too small, move the camera closer to the part that matters. Other fixes are to let the phone run off the edge of the frame, or to capture the app in a narrower viewport or with larger system text. Do not enlarge one label inside a real screen.
+- Measure at the moment when the viewer must read, with the scale of the camera included.
+- Look at one still at 390 px wide: `ffmpeg -i still.png -vf scale=390:-1 phone.png`. View it at 100%.
+
 ## 3. Loudness
 
 | Target                       | Integrated loudness | True peak |

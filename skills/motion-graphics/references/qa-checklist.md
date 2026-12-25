@@ -43,7 +43,7 @@ Render stills (`npx remotion still <Id> --frame=N`) at:
 - the longest text moment (reading, wrapping, clipping)
 - any frame with heavy effects (blur, particles) for artifacts
 
-Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math errors, key content outside the safe zone (`platform-specs.md` §2), low contrast (WCAG AA: 4.5:1 for body text, 3:1 for large display text), logo distortion, blurry upscaled assets, wrong font (fallback showing), flash of black between scenes, elements popping instead of arriving.
+Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math errors, key content outside the safe zone (`platform-specs.md` §2), app text under its minimum size in a vertical film (`platform-specs.md` §2), low contrast (WCAG AA: 4.5:1 for body text, 3:1 for large display text), logo distortion, blurry upscaled assets, wrong font (fallback showing), flash of black between scenes, elements popping instead of arriving.
 
 ## 3. Timing and pacing
 
@@ -56,7 +56,7 @@ Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math e
 
 ## 4. Audio
 
-- No clipping. Master to -14 LUFS integrated and -1 dBTP true peak for web and social. Measure with `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -`. Broadcast targets are in `platform-specs.md` §3.
+- No clipping. Master to -14 LUFS integrated and -1 dBTP true peak for web and social. Measure with `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -`. Broadcast targets are in `platform-specs.md` §3. If you mix without `scripts/sound.ts`, a single gain step before a limiter lands too low, because the limiter takes some of the gain back. Raise the gain and measure again until the value is within 0.5 of the target.
 - SFX frames match hit frames in the beat sheet. No SFX stacking into mud.
 - Music ducks under voice. Fades in and out.
 - Audio length equals video length. No click at the loop point for loops.
@@ -73,6 +73,7 @@ Look for: text clipped or wrapped unexpectedly, overlaps, off-center from math e
 ## 6. Delivery
 
 - File plays. Check with `ffprobe out.mp4`: `yuv420p`, BT.709, the expected fps and size, an audio track if the platform needs one.
+- Measured values (loudness, true peak, length, size) come from the delivered file. Tell the user each one that misses its target, with the target, the value and the reason.
 - Each upload meets its platform limits (`platform-specs.md` §1).
 - Each requested aspect ratio rendered. Each from its own composition.
 - Alpha deliverables tested on a colored background.

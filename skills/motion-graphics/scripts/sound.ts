@@ -208,6 +208,12 @@ export const collisions = (lines: [number, number, number][]) =>
       : [];
   });
 
+/** Where a finished mix misses -14 LUFS (by more than 0.5) or its -1 dB true peak. */
+export const misses = ({ lufs, peak }: { lufs: number; peak: number }) => [
+  ...(Math.abs(lufs + 14) > 0.5 ? [`the mix is ${lufs} LUFS, the target is -14`] : []),
+  ...(peak > -1 ? [`the true peak is ${peak} dB, the limit is -1`] : []),
+];
+
 function load(path: string): Stereo {
   if (!existsSync(path)) {
     throw new Error(`no such sound: ${path}`);
@@ -410,7 +416,7 @@ export function mix(file: string) {
     up += -14 - result.lufs;
   }
 
-  return { out, ...result, warnings };
+  return { out, ...result, warnings: [...warnings, ...misses(result)] };
 }
 
 function main([command, file]: string[]) {

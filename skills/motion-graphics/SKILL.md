@@ -78,6 +78,8 @@ Fix, then render.
 
 Deliver: project files, `motion.md`, tokens, render commands, assumptions, and what to tweak. One paragraph of notes at most.
 
+**Report every missed target.** Measure the delivered file, not an earlier one. If a number is still off after you tried to fix it, say so in the message that delivers the film: the target, the measured value and the reason. For example: "Loudness is -16.9 LUFS, the target is -14, so it plays quieter than other clips." Do the same for a check that you skipped. A note in a log or a file is not enough.
+
 ## Determinism rules (hard)
 
 Remotion renders each frame on its own, often in parallel tabs. The output must be a pure function of `frame`.
@@ -115,10 +117,10 @@ Transcript, article, README, thread or slides to video: summarize into 5-9 beats
 
 - `references/motion-system.md`: extraction procedure, token schema, 18 style presets, example system
 - `references/move-library.md`: 12 principles, named moves by category, with Remotion hints
-- `references/product-film.md`: story, real material, style frames, voice-over, motion blur and checks for promo and launch films
-- `references/sound-and-voice.md`: sound sources and licenses, which sound for which event, the mix file, voice-over script, direction and recording
+- `references/product-film.md`: story, real material, style frames, voice-over or no voice, motion blur and checks for promo and launch films
+- `references/sound-and-voice.md`: sound sources and licenses, which sound for which event, the mix file, voice-over script, direction and recording, Thai voices and their licenses
 - `references/video-types.md`: 8 families, about 54 types, beat skeletons and durations
-- `references/platform-specs.md`: sizes, fps, bitrates, safe zones, loudness and captions per platform
+- `references/platform-specs.md`: sizes, fps, bitrates, safe zones, text size of app screens, loudness and captions per platform
 - `references/brief-and-storyboard.md`: brief card, beat sheet, approval gates, client motion sheet, character sheet
 - `references/remotion-recipes.md`: TypeScript patterns, beat grid, media, audio, transitions, captions, render commands, performance
 - `references/render-safely.md`: concurrency, cache sizes, memory cap per OS and cleanup for local renders

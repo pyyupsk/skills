@@ -102,7 +102,7 @@ node scripts/sound.ts mix sound.json
 - `hush` stops all earlier sounds in that range. Use it once, before the peak.
 - `lines` holds `[from, to, at]` in seconds: the part of the take, then its place in the film. Optional: `above` (voice over effects, 4 dB) and `duck` (effects under the voice, 4 dB).
 
-The script writes a 48 kHz file at -14 LUFS with a true peak below -1 dB. It warns when two lines run into each other. Play the file in Remotion with one `<Audio>`, or join it after the render with `-c:v copy -c:a aac -aac_tns 0`. Without `-aac_tns 0`, the encoder made peaks that were 4 dB over the limit.
+The script writes a 48 kHz file at -14 LUFS with a true peak below -1 dB. It warns when two lines run into each other, and when the result misses the loudness or the peak. If a warning stays, tell the user. Play the file in Remotion with one `<Audio>`, or join it after the render with `-c:v copy -c:a aac -aac_tns 0`. Without `-aac_tns 0`, the encoder made peaks that were 4 dB over the limit.
 
 ## 5. Voice-over: script, direction, recording
 
@@ -137,6 +137,45 @@ This public demo receives the script, so tell the user first. Without an account
 
 Send two or three voices as sound files and let the user choose. Do this before you change the picture.
 
+### Thai voice
+
+Qwen3-TTS has no Thai. Start with [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), because its license allows commercial use and it makes a new voice from a description. The licenses below come from the model cards in December 2026. Read them again before you publish.
+
+| Model                                                                                                                                                                                             | License of the model         | Commercial film                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
+| VoxCPM2                                                                                                                                                                                           | Apache 2.0                   | Yes. Voice from a description.                                                             |
+| [MOSS-TTS v1.5](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5), [ZONOS3-Mini](https://huggingface.co/Zyphra/ZONOS3-Mini)                                                                     | Apache 2.0                   | Yes. Both list Thai. Not tested here.                                                      |
+| [Fish Audio Drama 3](https://huggingface.co/fishaudio/drama-3)                                                                                                                                    | Fish Audio Community License | Only below a revenue limit. Read the license first.                                        |
+| [F5-TTS-THAI](https://huggingface.co/VIZINTZOR/F5-TTS-THAI)                                                                                                                                       | Says CC BY 4.0               | Avoid. It is trained from F5-TTS, whose model is CC BY-NC, so the label may not be enough. |
+| [ThonburianTTS](https://huggingface.co/biodatlab/ThonburianTTS), [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), Fish Audio S2 Pro, [MMS Thai](https://huggingface.co/facebook/mms-tts-tha) | Non-commercial               | No                                                                                         |
+
+Paid services also speak Thai. ElevenLabs lists Thai for v3 and v4. Its [help page](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) gives commercial rights only for audio made on a paid plan, and not for beta services. Gemini 3.8 Flash TTS lists Thai, but its Flash-Lite model does not. Read the terms of the service before you use either one.
+
+VoxCPM2 needs about 8 GB of video memory. The public demo works without a graphics card, and its queue is often full, so try again after some seconds. It receives the script, so tell the user first.
+
+```python
+# uv run --with gradio_client python take.py
+from gradio_client import Client
+
+path = Client("openbmb/VoxCPM-Demo").predict(
+    text_input=SCRIPT, control_instruction=DIRECTION, reference_wav_path_input=None,
+    use_prompt_text=False, prompt_text_input="", api_name="/generate",
+)
+```
+
+Write the direction in English and start it with "A Thai woman" or "A Thai man". Write the script as people speak, with words such as "นะ", "อะ" and "เลย":
+
+> คือ... เพื่อนจะมาหาวันเสาร์นี้ แล้วเราก็กำลังเลือกรถไฟกันอยู่ แต่พอเปิดเว็บจองตั๋วทีไร... หน้าเพื่อนหายไปทุกที
+
+One test take of this script came back in one piece of 11 seconds. Plan for these results:
+
+- The pauses at "..." were too short for `sound.ts pauses` to find. If the film needs a gap, cut the take at a phrase, or record two or three takes.
+- Two speech recognizers did not hear "คือ" at the start, and both heard "จองตั๋วทีไร" wrong. Read each transcript against the script. If two recognizers miss the same words, record again, and ask a Thai speaker to listen.
+- Whisper splits Thai words into pieces, such as "เพ", "ื่", "อน". Join the pieces and use the start of the first one as the time of the word.
+- Check numbers, prices and English product names by ear. If one is wrong, write it in Thai letters the way people say it.
+
+No Thai take was accepted by a user yet, so send two or three voices before you build on one.
+
 ## 6. Cut the take and lay it on the film
 
 1. Get the spoken parts: `node scripts/sound.ts pauses take.wav`.
@@ -150,5 +189,6 @@ If the user picks another take later, repeat all steps. A new take has other pau
 ## 7. Check
 
 - Transcribe the final video, not the take. Every word must match the script.
+- Measure the loudness and the true peak of the final video. Tell the user each value that misses its target.
 - Look at the level over time. The peak must stand out, and quiet parts must exist.
 - You cannot hear the film. Ask the user about the peak, the balance of voice and effects, and the emotion, with times.

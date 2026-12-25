@@ -11,7 +11,7 @@ These rules come from two finished films and one rejected draft. The draft follo
 3. Material
 4. Carrier, light and peak
 5. Gate: beat sheet and three style frames
-6. Voice-over
+6. Voice-over, or no voice
 7. Build
 8. Sound
 9. Look, then ask
@@ -44,7 +44,7 @@ Find the material before the story is final. A good clip is worth more than the 
 
 - Use real photos or footage of people. Watch the whole clip, not only its thumbnail. For a call, the person must face the camera.
 - Read the license of each item and save its text and link beside the file. Check commercial use, ads and credit.
-- Use the real interface, or draw it at full detail with real text, times and prices. Scale it as a whole.
+- Use the real interface, or draw it at full detail with real text, times and prices. Scale it as a whole. In a vertical film, its text has a minimum size (`platform-specs.md` §2).
 - Mark invented brands as invented, and use a reserved domain such as `.example`.
 - Do not use the logo of another company without permission.
 
@@ -66,7 +66,7 @@ Do not animate yet. Send both of these and wait for a yes:
 
 Ask here about the voice-over and the formats. A rejected style frame costs minutes. A rejected film costs an hour.
 
-## 6. Voice-over
+## 6. Voice-over, or no voice
 
 The script example, the direction and the recording steps are in `sound-and-voice.md` §5 and §6.
 
@@ -80,7 +80,20 @@ Record the voice before the final timing, because the picture follows the voice.
 - Make two or three different voices and let the user choose by ear, before you lay one on the picture.
 - Transcribe the take with word times. Cut at the pauses, shorten the long ones, and put clicks and cuts on the words that name them.
 
-Qwen3-TTS VoiceDesign 1.7B (Apache 2.0) gave the takes that users accepted. Its small 0.6B model, line by line, did not. A public demo gets the script, so ask first if the script is confidential.
+Qwen3-TTS VoiceDesign 1.7B (Apache 2.0) gave the takes that users accepted. Its small 0.6B model, line by line, did not. A public demo gets the script, so ask first if the script is confidential. It has no Thai. For a Thai voice, read `sound-and-voice.md` §5.
+
+### A film without a voice
+
+Offer this at the gate. It fits a story that the picture can tell alone, and most social video plays muted anyway. Two test films worked this way: a budget app in Thai and a command-line tool.
+
+- Test the story first. Cover the sound column of the beat sheet and read only the pictures. If the need, the obstacle or the change is missing, fix the picture. Do not add a caption that explains it.
+- Put the words inside the scene, where a person would write or read them: a chat message, a note in pencil, an amount, a terminal line. The budget film opens with a friend's message about dinner and "can't, this is all I have left". It ends with the same friend and "let's go!".
+- Let one question open the film and let the same place answer it at the end. This does the work of the narrator.
+- Show one text at a time. The reading time now sets the pace, not a voice, so hold each text as long as `qa-checklist.md` §3 says, and stop other movement while the viewer reads.
+- Take the sounds from one material that is in the picture. The command-line film uses only pencil and paper. Each sound has a visible cause.
+- Keep a very soft bed of room sound under the film, so a gap sounds like a pause and not like a fault. Only the silence before the peak is complete.
+- Leave `voice` out of the mix file. Few short sounds with long gaps measure low, so look at the loudness of the final file.
+- The film must also work with the sound off. Ask someone who does not know the script to watch it muted and tell the story back.
 
 ## 7. Build
 
@@ -133,12 +146,14 @@ After each render, check in this order:
 
 1. A contact sheet of the whole film, for composition and story.
 2. Strips of 8 to 12 frames in a row for each transition and each fast move. Most mistakes show only here.
-3. The words: transcribe the final file and compare it with the script.
-4. Loudness: about -14 LUFS, true peak below -1 dB.
+3. The words: transcribe the final file and compare it with the script. Without a voice, check that each text stays long enough to read.
+4. Loudness of the final file: about -14 LUFS, true peak below -1 dB.
 
 Fix, render and look again until a pass finds nothing. The first version is never the one to send.
 
-Then say what you cannot judge. Still frames do not show rhythm, and meters do not show emotion. In one test, two AI judges preferred the film that the user liked less. Ask the user two or three exact questions with times, such as "3 to 8 s: is it too long?".
+Then report each target that the film still misses, with the target and the measured value. In one test, a film was delivered at -16.9 LUFS and nobody told the user.
+
+Also say what you cannot judge. Still frames do not show rhythm, and meters do not show emotion. In one test, two AI judges preferred the film that the user liked less. Ask the user two or three exact questions with times, such as "3 to 8 s: is it too long?".
 
 ## 10. Mistakes that cost a round
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { collisions, filter, hit, mix, put, RATE, spoken, type Stereo } from './sound.ts';
+import { collisions, filter, hit, misses, mix, put, RATE, spoken, type Stereo } from './sound.ts';
 
 const tone = (seconds: number, hz: number, loud: (t: number) => number): Stereo => {
   const side = Float32Array.from(
@@ -75,6 +75,12 @@ test('lines that run into each other are reported', () => {
     ])[0] ?? '',
     /starts at 2.5 s.*ends at 3.00 s/u,
   );
+});
+
+test('a mix that misses its loudness or its peak is reported', () => {
+  assert.deepEqual(misses({ lufs: -14.4, peak: -1.2 }), []);
+  assert.match(misses({ lufs: -16.9, peak: -1.4 })[0] ?? '', /-16.9 LUFS.*-14/u);
+  assert.match(misses({ lufs: -14, peak: -0.4 })[0] ?? '', /-0.4 dB.*-1/u);
 });
 
 const noFfmpeg = spawnSync('ffmpeg', ['-version']).status !== 0 && 'needs ffmpeg';

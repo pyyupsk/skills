@@ -12,7 +12,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ## Features
 
-- 🧩 15 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
+- 🧩 17 skills, each a folder with a `SKILL.md` and the scripts it runs. Install one or all of them
 - 🎨 Contrast checks that measure text over photos, video frames and shaders, not only flat colours
 - 🌫️ A dark grainy gradient shader with a palette picker and a CSS fallback
 - 🎞️ Motion curves, springs and a Remotion pipeline that asks you which easing to use before it builds anything
@@ -27,6 +27,7 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 | Skill                                               | What it does                                                                                        | Needs                                            |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`brand-identity`](skills/brand-identity)           | Makes a logo from what the brand means, then tests it beside its competitors and at 16 px           | Node, rsvg-convert                               |
 | [`contrast-in-context`](skills/contrast-in-context) | Measures WCAG contrast on every surface a colour sits on, and text over images                      | Node, ffmpeg for images                          |
 | [`design-director`](skills/design-director)         | Turns a web design brief into a working interface with desktop and mobile review                    | Node, Playwright and Chromium for browser checks |
 | [`design-references`](skills/design-references)     | Finds live UI references on 21st.dev before you choose a design direction                           | Chrome DevTools MCP                              |

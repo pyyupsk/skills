@@ -1,6 +1,6 @@
 ---
 name: game-montage
-description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Use when the user asks for a montage, frag movie, kill edit or game highlight, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
+description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), the cover image and the YouTube upload. Use when the user asks for a montage, frag movie, kill edit, velocity edit or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
 license: MIT
 compatibility: Needs uv and ffmpeg. AI smoothing and smooth slow motion also need Real-ESRGAN and RIFE (ncnn-vulkan builds) and a GPU with Vulkan. Without them the montage still renders.
 ---
@@ -25,6 +25,7 @@ uv run --script <skill-folder>/montage.py <command>
 ## Before you start
 
 - Ask for the clips, the song, the length, the format (wide or vertical) and where the video goes. Ask for a video they like, and copy its effects frame by frame instead of from memory.
+- Ask for the style. In a calm edit, kills play at real speed, and `montage.py` does all of it. In a velocity edit, the picture hangs on each hit and rushes to the next one. For that, use steps 1 and 2 here, and then read [references/velocity.md](references/velocity.md) instead of steps 3 to 5.
 - Source clips are read-only. Put the JSON file and the output in a separate folder.
 - If the user does not have the rights to the song, tell them that the platform can mute or block the video.
 
@@ -109,7 +110,11 @@ Run `still` first, and get the user's choice before you render. Before you choos
 
 The drop effect belongs only on the moment where the song really arrives. Leave out a white flash unless the user asks for one.
 
-## 7. AI programs (optional)
+## 7. Draft first
+
+Send a fast draft while the cut can still change. Set `size` to `[960, 540]`, or `[540, 960]` for vertical, and leave `realesrgan` and `rife` out. Tell the user that edges and slow motion look rough in a draft. When the user approves the cut, set the full size, add the AI programs, and render once more.
+
+## 8. AI programs (optional)
 
 | Program     | What it does                    | Where                                                                                            |
 | ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -118,9 +123,9 @@ The drop effect belongs only on the moment where the song really arrives. Leave 
 
 Ask before you download them. Put each archive in its own folder, and set `realesrgan` and `rife` to the program files inside, next to their model folders.
 
-Real-ESRGAN takes about 1.5 s per source frame on a GTX 1650, so a 60-second video from 30 fps clips needs about 50 minutes. Render without it until the user approves the cut, then add it for the final video. Tell the user that the computer can be slow meanwhile.
+Real-ESRGAN takes about 1.5 s per source frame on a GTX 1650, so a 60-second video from 30 fps clips needs about 50 minutes. Run one heavy render at a time, and look at the free disk space first. Tell the user that the computer can be slow meanwhile.
 
-## 8. Check and deliver
+## 9. Check and deliver
 
 1. Run `check`, and open both sheets. Each kill must show the shot in the second frame of its four.
 2. Run `sheet` on the finished video around each drop, each slow part and each place that the user asked to change.
@@ -129,3 +134,5 @@ Real-ESRGAN takes about 1.5 s per source frame on a GTX 1650, so a 60-second vid
 You cannot hear the result. Say so, and ask the user to listen to the drop and to the captions.
 
 Keep the `.work` folder until the user approves the video, because it makes the next change fast. Then ask before you delete it.
+
+If the user wants a cover or a YouTube upload, read [references/youtube.md](references/youtube.md).

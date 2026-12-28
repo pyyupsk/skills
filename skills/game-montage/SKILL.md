@@ -121,7 +121,18 @@ Send a fast draft while the cut can still change. Set `size` to `[960, 540]`, or
 | Real-ESRGAN | Smooths jagged character edges  | [v0.2.5.0](https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.5.0), the `ncnn-vulkan` file |
 | RIFE        | Makes the frames of slow motion | [20221029](https://github.com/nihui/rife-ncnn-vulkan/releases/tag/20221029)                      |
 
-Ask before you download them. Put each archive in its own folder, and set `realesrgan` and `rife` to the program files inside, next to their model folders.
+Ask before you download them. Before you unpack an archive, run `sha256sum` on it (`shasum -a 256` on macOS) and compare the result with this list. If it differs, delete the archive and tell the user.
+
+```text
+e5aa6eb131234b87c0c51f82b89390f5e3e642b7b70f2b9bbe95b6a285a40c96  realesrgan-ncnn-vulkan-20220424-ubuntu.zip
+abc02804e17982a3be33675e4d471e91ea374e65b70167abc09e31acb412802d  realesrgan-ncnn-vulkan-20220424-windows.zip
+e0ad05580abfeb25f8d8fb55aaf7bedf552c375b5b4d9bd3c8d59764d2cc333a  realesrgan-ncnn-vulkan-20220424-macos.zip
+1e2c7ee7fa7daa326542d50622f0afedc80cf6f1858bda411d16385ffa5cdf68  rife-ncnn-vulkan-20221029-ubuntu.zip
+d8e4d772d26cd8006ef0ad0bc82eb191b53c68677d1ae2f42506d74cbbbea606  rife-ncnn-vulkan-20221029-windows.zip
+4a63a1f3c9c715773c57d2ee51df1b315ed20cd6c63103e45c483ecc4400b595  rife-ncnn-vulkan-20221029-macos.zip
+```
+
+Put each archive in its own folder, and set `realesrgan` and `rife` to the program files inside, next to their model folders.
 
 Real-ESRGAN takes about 1.5 s per source frame on a GTX 1650, so a 60-second video from 30 fps clips needs about 50 minutes. Run one heavy render at a time, and look at the free disk space first. Tell the user that the computer can be slow meanwhile.
 

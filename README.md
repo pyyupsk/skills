@@ -36,12 +36,12 @@ Agent skills for design, motion, video, shipping code and usability testing. The
 
 ### Motion and video
 
-| Skill                                       | What it does                                                                                       | Needs                                     |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [`game-montage`](skills/game-montage)       | Cuts game clips to the beat of a song: kills on real hits, slow motion, one-color grade, sound mix | uv, ffmpeg, a Vulkan GPU for the AI steps |
-| [`motion-curves`](skills/motion-curves)     | Picks the easing or spring with you, then gives it as CSS, GSAP, Remotion or Motion                | Nothing                                   |
-| [`motion-graphics`](skills/motion-graphics) | Plans and builds videos in Remotion: brief, motion system, storyboard, build, QA                   | Remotion, Node                            |
-| [`site-recorder`](skills/site-recorder)     | Records a website into mp4, webm or gif with a smooth scroll of your choice                        | Node, Playwright, ffmpeg                  |
+| Skill                                       | What it does                                                                                                     | Needs                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [`game-montage`](skills/game-montage)       | Cuts game clips to the beat of a song: kills on real hits, slow motion, color grade, lyrics on walls, song edits | uv, ffmpeg, a Vulkan GPU for the AI steps |
+| [`motion-curves`](skills/motion-curves)     | Picks the easing or spring with you, then gives it as CSS, GSAP, Remotion or Motion                              | Nothing                                   |
+| [`motion-graphics`](skills/motion-graphics) | Plans and builds videos in Remotion: brief, motion system, storyboard, build, QA                                 | Remotion, Node                            |
+| [`site-recorder`](skills/site-recorder)     | Records a website into mp4, webm or gif with a smooth scroll of your choice                                      | Node, Playwright, ffmpeg                  |
 
 ### Shipping code
 

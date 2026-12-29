@@ -1,6 +1,6 @@
 # Velocity edit
 
-In a velocity edit, the picture hangs on each hit and then rushes to the next one. `montage.py` cannot do this, because it keeps every kill at real speed and limits the rest to 0.75 to 1.2 times. So write a small renderer for the montage, and import `grade`, `gamma_for`, `pcm` and `BT709` from `montage.py`. The numbers on this page come from one 46-second montage that the user approved after ten drafts. Use them as a start, not as limits.
+In a velocity edit, the picture hangs on each hit and then rushes to the next one. `montage.py` cannot do this, because it keeps every kill at real speed and limits the rest to 0.75 to 1.2 times. So write a small renderer for the montage, and import `grade`, `gamma_for`, `pcm` and `BT709` from `montage.py`. The numbers on this page come from two 46-second montages that the user approved, one after ten drafts and one after five. Use them as a start, not as limits.
 
 ## Contents
 
@@ -21,7 +21,11 @@ In a velocity edit, the picture hangs on each hit and then rushes to the next on
 3. Put the rush where the view does not turn. A fast turn at high speed is only a smear.
 4. Leave out missed shots, and each turn back toward an earlier kill.
 5. For a flick, open the part on a wall, let the flick play fast, and hang on the hit.
-6. End on a move that looks good, such as a knife spin. Do not end while the player looks at the floor.
+6. Leave a part before the view turns away, another enemy shows or the player dies. After the last kill, stay slow until the next part starts.
+7. If two kills are close, hang shorter on each: 0.2 s of song when the next is within 1 s, and 0.14 s when it is within 0.6 s. Then nothing has to rush between them.
+8. If the kills are as far apart in the clip as the hits are in the song, use one unbroken take without a rush. It was smoother than every cut that was tried there.
+9. For a flick after a kill, keep the kill and the flick quick, and then hang on the calm move that follows.
+10. End on a move that looks good, such as a knife spin. Do not end while the player looks at the floor.
 
 ## Map song time to clip time
 
@@ -35,17 +39,21 @@ from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
 
 
-def time_map(points, hit, soft=0.04, dt=0.004):
-    """points: (song time, clip time) in order. hit: the pair that stays exact. Returns a function from song time to clip time."""
+def time_map(points, hits, soft=0.04, dt=0.004):
+    """points: (song time, clip time) in order. hits: the pairs that stay exact, in order. Returns a function from song time to clip time."""
     g = np.arange(points[0][0], points[-1][0] + dt, dt)
     v = np.gradient(PchipInterpolator(*zip(*points))(g), dt)
     y = np.cumsum(gaussian_filter1d(v, soft / dt, mode="nearest")) * dt
-    return PchipInterpolator(g, y - np.interp(hit[0], g, y) + hit[1])
+    song, clip = np.array(hits, float).T
+    error = clip - np.interp(song, g, y)
+    if len(song) == 1:
+        return PchipInterpolator(g, y + error[0])
+    return PchipInterpolator(g, y + PchipInterpolator(song, error)(np.clip(g, song[0], song[-1])))  # spread the small errors over the way
 ```
 
 Start the pairs about 0.25 s before the part and end them 0.25 s after it, because the joins need that room. Do not smooth a part with the drop, because the sudden change belongs there.
 
-Only `hit` stays exact, so the other kills of the part can move by some milliseconds. Before each render, print the lowest, highest and mean speed of each part, and how far each kill is from its hit. If a kill is more than one frame (17 ms) off, move its pair or split the part.
+Before each render, print the lowest, highest and mean speed of each part, and how far each kill is from its hit. The speed must stay above 0, or the picture runs backwards. For a long calm take, `soft=0.11` was smoother than 0.04.
 
 Make every output frame depend only on its song time. Then a stutter, motion blur or a test sheet only asks for another time, and parts can render in any order.
 
@@ -110,11 +118,12 @@ If no pair looks alike, use a hard cut on a hit. A large difference makes the mo
 - Before the drop, zoom in slowly, take color and light away, and close black bars from the top and bottom. Open them on the drop.
 - For motion blur, average several moments inside the time of one frame. 0.61 of the frame time worked, with 3 to 12 moments. Use more when the camera moves faster, and only one when nothing moves.
 - Let bright areas glow on a hit instead of a white flash.
+- For lyrics on a wall, fire around a knife or a burst on the drop, read [effects.md](effects.md).
 
 ## AI frames and smooth edges
 
 - Use RIFE only where the speed is below about 0.92. Elsewhere there are enough real frames.
-- RIFE melts the picture in a very fast turn and where the weapon changes. There, show the nearest real frame. `swapped` in `montage.py` finds such pairs, but its limit of 11 also catches a dash. This edit used 19.5.
+- RIFE melts the picture in a very fast turn and where the weapon changes. There, show the nearest real frame. For a knife that spins in slow motion, that is too choppy, so use [the solid blade](effects.md#a-blade-that-spins). `swapped` in `montage.py` finds such pairs, but its limit of 11 also catches a dash. This edit used 19.5.
 - Run Real-ESRGAN only on the source frames that the time map uses, and run it before RIFE.
 - Save each AI picture under its source time, so a change of one part keeps the rest. The pictures of a 46-second video took about 17 GB, so look at the free disk space first.
 
@@ -134,11 +143,13 @@ The song comes back in about 0.15 s. To find the other shots, look for a sudden 
 
 1. Render a draft at 960x540 without the AI programs, and send it. Repeat until the user approves the cut. One draft of 46 seconds took about 1.5 minutes.
 2. Do all AI work first, as its own step that can continue after a stop.
-3. Render the video in two parts. The user can look at the first while the second renders. Run them one after the other when memory is short.
+3. Render the full version shot by shot, each shot to its own file without sound. One lane makes the AI pictures of the next shot on the GPU while the other lane draws the finished ones on the CPU. When the user asks for a change later, only the changed shots render again: 3 of 15 shots took 4 minutes instead of about an hour.
 4. Make the sound for the whole video in one piece, and add it when you join the parts. Sound that is joined from parts can click. Give each part its exact `duration` in the ffmpeg concat list, or the picture can move against the sound.
 5. Count the frames, compare the timing with the approved draft, and look at a sheet of each slow part for melted hands, weapons and walls.
 
-Tell the user the progress in percent during a long render.
+Tell the user the progress in percent during a long render, and send the finished shots when they ask to see something. Count the work that is left, not the shots, because a slow shot takes many times longer than a fast one.
+
+Keep the computer usable. On Linux, `systemd-run --user --scope -p MemoryMax=7G -p CPUQuota=850% nice -n 5 <command>` limits memory and processor (100% is one core). The AI programs have no limit of their own for the GPU. If the user does not want it at 100%, pause them with `SIGSTOP` for about 0.14 s of every 0.5 s, and always send `SIGCONT` afterward.
 
 ## What the user rejected
 
@@ -148,3 +159,4 @@ Ask before you use one of these:
 - A double image, an echo of the picture, or mirrored edges that are visible.
 - Strong shake, or a white flash.
 - Slow motion that lasts too long, or a rush that starts and stops suddenly.
+- A plain ring or ball of light on the drop, and words that float in front of a wall.

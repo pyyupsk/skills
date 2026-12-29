@@ -1,6 +1,6 @@
 ---
 name: game-montage
-description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), the cover image and the YouTube upload. Use when the user asks for a montage, frag movie, kill edit, velocity edit or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
+description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), song edits, lyrics on walls, glowing knives, the cover and the YouTube upload. Use when the user asks for a montage, frag movie, kill edit, velocity edit, edit audio or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage", "ทำ edit audio" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
 license: MIT
 compatibility: Needs uv and ffmpeg. AI smoothing and smooth slow motion also need Real-ESRGAN and RIFE (ncnn-vulkan builds) and a GPU with Vulkan. Without them the montage still renders.
 ---
@@ -34,6 +34,7 @@ uv run --script <skill-folder>/montage.py <command>
 1. Look at the clip with `sheet` at 2 frames per second. In a kill feed, count only the entries of the user, not those of their team.
 2. Zoom in at the source rate, usually 30 or 60 frames per second, and take the first frame where the shot fires. The feed entry comes later than the shot.
 3. Choose the shots with the user, and leave out each shot that they reject.
+4. Write down when each kill of the user ends: the view turns away, another enemy shows, or the user dies. A part must leave before that. A picture that starts to turn toward a new enemy tells the viewer that the player died there.
 
 For many clips, write a small script that matches a crop of the user's name in the feed. The crop depends on the game, the name and the resolution, so this skill has none.
 
@@ -41,7 +42,7 @@ For many clips, write a small script that matches a crop of the user's name in t
 
 Run `hits` on the part of the song that you want to use. Put the time of the drop in the video in `at` for the strongest kill. Compare the beat grid with the strong hits, because a tempo tool can report half or double the real tempo.
 
-If the user wants an edited song (a vocal chop, extra bass, tails before the drop), read [references/song.md](references/song.md), make a WAV first, and use that as the song.
+If the user wants an edited song (a new beat, a vocal chop, extra bass, a real ending), read [references/song.md](references/song.md), make a WAV first, and use that as the song.
 
 ## 3. Write the plan
 
@@ -108,6 +109,10 @@ Offer it for a move that looks good after a kill, such as a dash or a knife spin
 
 Run `still` first, and get the user's choice before you render. Before you choose hues, read [references/look.md](references/look.md). It also covers colors and edges that look wrong.
 
+If the user wants all colors, or asks for other looks, use the full-color grade on that page.
+
+For lyrics on a wall, fire around a knife or a stronger drop, read [references/effects.md](references/effects.md). `montage.py` does not make these, so they need a renderer of your own as in a velocity edit.
+
 The drop effect belongs only on the moment where the song really arrives. Leave out a white flash unless the user asks for one.
 
 ## 7. Draft first
@@ -140,7 +145,9 @@ Real-ESRGAN takes about 1.5 s per source frame on a GTX 1650, so a 60-second vid
 
 1. Run `check`, and open both sheets. Each kill must show the shot in the second frame of its four.
 2. Run `sheet` on the finished video around each drop, each slow part and each place that the user asked to change.
-3. Give the user the file, the time of each change, and the size and length.
+3. Count the kills in the finished video. A kill can be on its hit and still not be visible, because another part covers it or the picture has already moved on.
+4. When the user names a problem at one time, look for the same problem in every other part, and fix it there too. Say where you did.
+5. Give the user the file, the time of each change, and the size and length. Save a new version under a new name until the user approves it.
 
 You cannot hear the result. Say so, and ask the user to listen to the drop and to the captions.
 

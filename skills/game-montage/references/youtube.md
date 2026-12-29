@@ -1,4 +1,4 @@
-# Cover and YouTube
+# Cover, YouTube and TikTok
 
 ## Cover
 
@@ -17,7 +17,18 @@ Export at 1920x1080 or 1280x720. Then make it 168 px wide and look again. If the
 
 If the name is in a script such as Thai, use a font that has its letters, and look at the vowels and tone marks above and below.
 
-## Upload
+## TikTok cover
+
+TikTok accepts the same wide video as YouTube. Ask the user if they want it wide or vertical before you make a vertical version, because a vertical version is a new edit.
+
+The profile page shows only the 3:4 center of a wide cover. On a 1920x1080 cover, that is the 810 px from x = 555 to x = 1365. A YouTube cover usually loses the ends of the name there, so make a second cover for TikTok:
+
+1. Keep the whole name and the important part of the weapon inside the center. Leave about 30 px free on each side.
+2. Put a long name on two lines, and make the weapon smaller or move it until its tip is inside.
+3. Fill the sides with the background only.
+4. Cut out the center and look at it alone: `ffmpeg -i cover.jpg -vf crop=810:1080 center.png`.
+
+## Upload to YouTube
 
 Upload only when the user asks for it in that message.
 
@@ -27,3 +38,12 @@ Upload only when the user asks for it in that message.
 4. Ask the user about paid promotion and AI use. Do not guess these answers.
 5. Tell the user if the names of other players are visible in the kill feed.
 6. Make the video Public only when the user says so. Then open the link without a login, and make sure that it plays.
+
+## Upload to TikTok
+
+Upload only when the user asks for it in that message.
+
+1. Use the wide file and the TikTok cover. The caption holds the game, the song, its artist and a few hashtags.
+2. Wait for the music copyright check and the content check on the upload page. If one reports a problem, tell the user before you post.
+3. Read the caption again before you post. The caption field can lose or repeat letters when a tool types into it, above all in scripts such as Thai. If that happens, paste the text instead.
+4. After you post, TikTok can show "Content under review" and "Only me" for a few minutes. Wait until it shows the audience that the user chose, then open the link without a login.

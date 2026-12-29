@@ -1,6 +1,6 @@
 ---
 name: game-montage
-description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), song edits, lyrics on walls, glowing knives, the cover and the YouTube upload. Use when the user asks for a montage, frag movie, kill edit, velocity edit, edit audio or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage", "ทำ edit audio" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
+description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), song edits, lyrics on walls, glowing knives, the cover and the upload to YouTube or TikTok. Use when the user asks for a montage, frag movie, kill edit, velocity edit, edit audio or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage", "ทำ edit audio" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
 license: MIT
 compatibility: Needs uv and ffmpeg. AI smoothing and smooth slow motion also need Real-ESRGAN and RIFE (ncnn-vulkan builds) and a GPU with Vulkan. Without them the montage still renders.
 ---
@@ -153,4 +153,4 @@ You cannot hear the result. Say so, and ask the user to listen to the drop and t
 
 Keep the `.work` folder until the user approves the video, because it makes the next change fast. Then ask before you delete it.
 
-If the user wants a cover or a YouTube upload, read [references/youtube.md](references/youtube.md).
+If the user wants a cover, or an upload to YouTube or TikTok, read [references/youtube.md](references/youtube.md).

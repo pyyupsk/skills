@@ -43,7 +43,7 @@ For many clips, write a small script that matches a crop of the user's name in t
 
 Run `hits` on the part of the song that you want to use. Put the time of the drop in the video in `at` for the strongest kill. Compare the beat grid with the strong hits, because a tempo tool can report half or double the real tempo.
 
-If the user wants an edited song (a new beat, a vocal chop, extra bass, a new key, a real ending), or if a part of the song hurts the ear, read [references/song.md](references/song.md), make a WAV first, and use that as the song.
+If the user wants an edited song (a new beat, a vocal chop, extra bass, a new key, a new ending), or if a part of the song hurts the ear, read [references/song.md](references/song.md), make a WAV first, and use that as the song.
 
 ## 3. Write the plan
 

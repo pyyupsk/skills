@@ -28,16 +28,27 @@ The profile page shows only the 3:4 center of a wide cover. On a 1920x1080 cover
 3. Fill the sides with the background only.
 4. Cut out the center and look at it alone: `ffmpeg -i cover.jpg -vf crop=810:1080 center.png`.
 
+## Files for each platform
+
+Render one master at the largest size, and make every other file from it. Keep the frame rate and the BT.709 colors.
+
+- YouTube compresses every upload again. In one test at 60 fps, viewers got 3 to 5 Mbps at 1080p, 10 at 1440p and 17 at 2160p. So upload 3840x2160, also when the source clips are 1080p. YouTube recommends 53 to 68 Mbps for that size at 60 fps.
+- TikTok gets 1920x1080. TikTok Studio on the web always uploads in HD, but the web player still showed one wide clip at 1024x576 and about 1 Mbps. The cause is not known, so do not promise the user 1080p there.
+- For a chat app, ask for the size limit first, because it depends on the app and the plan. Set the bitrate from it: the limit in megabits divided by the seconds, minus the sound and 5%. Use two passes.
+
+After the video is public, `yt-dlp -F <link>` lists the sizes that viewers get. It cannot read a private or scheduled video. Tell the user what you measured.
+
 ## Upload to YouTube
 
 Upload only when the user asks for it in that message.
 
-1. Write the title with the game and the song. In the description, credit the original song and artist, the person who edited the song, and the source of each picture on the cover.
+1. Write the title with the game and the song. In the description, credit the original song and artist, the person who edited the song, and the source of each picture on the cover. Name every kind of work that the user did, such as video edit, audio edit, animation and effects. If part of the sound comes from an edit by an unknown person, call it an audio edit and not a remix.
 2. Upload as Private, and wait until the copyright check ends. Tell the user about each claim. A claim can also come later.
 3. A custom thumbnail needs a channel with a verified phone number. Only the user can verify it.
 4. Ask the user about paid promotion and AI use. Do not guess these answers.
 5. Tell the user if the names of other players are visible in the kill feed.
 6. Make the video Public only when the user says so. Then open the link without a login, and make sure that it plays.
+7. To publish later, finish the details and the copyright check first, and then choose Schedule. Set the date before the time, and look at the time zone. Load the page again, and make sure that the date, the time and the description are still there.
 
 ## Upload to TikTok
 
@@ -46,4 +57,5 @@ Upload only when the user asks for it in that message.
 1. Use the wide file and the TikTok cover. The caption holds the game, the song, its artist and a few hashtags.
 2. Wait for the music copyright check and the content check on the upload page. If one reports a problem, tell the user before you post.
 3. Read the caption again before you post. The caption field can lose or repeat letters when a tool types into it, above all in scripts such as Thai. If that happens, paste the text instead.
-4. After you post, TikTok can show "Content under review" and "Only me" for a few minutes. Wait until it shows the audience that the user chose, then open the link without a login.
+4. To publish later, choose Schedule in TikTok Studio on the web. The page starts on "Now", and then the button posts at once. Read the date and the time again before you press it. After that, make sure that the video is in the list of posts with that time.
+5. After you post, TikTok can show "Content under review" and "Only me" for a few minutes. Wait until it shows the audience that the user chose, then open the link without a login.

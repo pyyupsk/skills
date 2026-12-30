@@ -1,6 +1,6 @@
 # Edit the song
 
-`montage.py` already takes the low end away before a kill with `"effect": "drop"`, mixes the game sound under the song, and fades both ends for 1 second. If the user wants more than that, follow this page. The first steps come from one montage where the user rejected two versions and approved the third. [Flip the beat](#flip-the-beat) comes from seven songs that the user approved after four rounds.
+`montage.py` already takes the low end away before a kill with `"effect": "drop"`, mixes the game sound under the song, and fades both ends for 1 second. If the user wants more than that, follow this page. The first steps come from one montage where the user rejected two versions and approved the third. [Flip the beat](#flip-the-beat) comes from seven songs that the user approved after four rounds, and from one short character edit.
 
 Ask first which of the two the user wants. A light edit keeps the song and changes a few moments. A flip keeps the singer and puts a new beat under them, so that everyone hears at once that it is an edit. When a user asks for an "edit audio" and hears only small changes, they can say that they do not notice what was edited.
 
@@ -33,6 +33,23 @@ If the song file has fades at its ends, remove them, because `montage.py` adds i
 6. After the drop, change something every 8 bars: faster hats, a chopped syllable as a melody, or the original drums.
 7. For a drop that hits hard, raise 90 to 250 Hz on the drums and keep each bass note short. More deep bass alone does not feel heavy.
 
+8. Match the mood of the song before the genre. A sad or a cute song can reject a beat that is good by itself.
+9. Send one new section first. A sound that the user approved for 16 seconds did not carry the full song, and the user stopped that version.
+
+### A drop with impact
+
+- Take away hiss, wind and crash cymbals on the drop. They cover the hit, and the user said that it had no impact.
+- Match the length of the bass to the mood. A long, deep boom was too dark for a cute song. A short bass note that bounces on the root of the chord, with a soft music box chord on top, passed.
+- Lower everything else by about 20% for the first 0.03 s, and let it come back in 0.2 s.
+- If the user has an edit that they like, separate it too, and measure the level of its voice, drums, bass and the rest around the drop. Copy those distances, not its sound quality.
+
+### Extra notes and voice lines
+
+- Put small melodies only where the singer pauses. Measure the level of the separated voice for each quarter of a beat, and use the quiet ones. Take the notes from the chord of that moment.
+- If you raise the key by more than one semitone, keep the color of the voice, or it turns shrill. Rubberband does this with `-F` (`--formant`). With it, 3 semitones up passed.
+- For a line spoken by a character, use the official voice from a trailer, and credit it. Separate the voice from the music first. Put the line on the picture where it belongs, best on the very scene where the character says it.
+- To line up a second recording of the same song, separate both, and slide the loudness curve of one stem over the other. The raw waves of two masters can disagree even when the time is right.
+
 ### Changes that sound smooth
 
 - Do not switch a filter, such as a telephone voice that becomes normal. Glide through about nine filters between the two over 1 to 2 bars.
@@ -47,6 +64,46 @@ The song must end, not only become quiet. A fade over separated tracks lets the 
 2. Make the echo only from the last beat before the end, with everything above 4 kHz removed, and let it die in about 1.6 s.
 3. Measure the level after the end. It must fall all the way and never rise again.
 
+## Sounds that hurt the ear
+
+The mean level of a section hides short peaks. In one draft, all sections measured well, but a synth at 2 to 3 kHz was 11 dB louder than in the approved edit, and the user heard it at once.
+
+Compare each high range in steps of 50 ms with an edit that the user approved, or with the original song at the same loudness:
+
+```python
+import numpy as np
+from scipy.ndimage import minimum_filter1d, uniform_filter1d
+from scipy.signal import butter, sosfiltfilt
+
+RANGES = [(1000, 2000), (2000, 3500), (3500, 6000), (6000, 10000), (10000, 16000)]
+
+
+def band(x, sr, low, high):
+    return sosfiltfilt(butter(4, (low, high), "band", fs=sr, output="sos"), x, axis=0)
+
+
+def harsh(x, good, sr, over=2):
+    """x, good: samples by channels, at the same loudness. Returns (range, seconds, dB over the loudest moment of good)."""
+    n = int(0.05 * sr)
+    level = lambda y: 10 * np.log10((y[: len(y) // n * n] ** 2).mean(1).reshape(-1, n).mean(1) + 1e-12)
+    found = []
+    for r in RANGES:
+        e = level(band(x, sr, *r)) - level(band(good, sr, *r)).max()
+        found += [(r, round(float(i) * 0.05, 2), round(float(e[i]), 1)) for i in np.flatnonzero(e > over)]
+    return found
+
+
+def tame(x, sr, low, high, top):
+    """Lowers one range only while it is louder than top (dB, RMS over 20 ms). The rest of the song does not change."""
+    b = band(x, sr, low, high)
+    e = np.sqrt(uniform_filter1d((b**2).mean(1), int(0.02 * sr)).clip(1e-12))
+    g = np.minimum(1, 10 ** (top / 20) / e)
+    g = uniform_filter1d(minimum_filter1d(g, int(0.03 * sr)), int(0.02 * sr))
+    return x + b * (g - 1)[:, None]
+```
+
+Look up which stem causes each peak, and tame that stem before the mix. Set `top` about 1.5 dB above the loudest 50 ms of the good version in that range, because `tame` measures shorter moments than `harsh`. A fixed equalizer makes the whole song dull instead.
+
 ## What sounded bad
 
 - The whole chorus rebuilt from separated stems, with saturation, a compressor and a limiter on top.
@@ -59,4 +116,5 @@ The song must end, not only become quiet. A fade over separated tracks lets the 
 
 - Compare the edit with the original in each frequency range. The parts that you did not touch must be equal.
 - Look for silence of 40 ms or more in the middle of the song.
+- Run `harsh` on the whole file, and ask the user to listen for hiss, "s" sounds and cymbals.
 - If you find a click, look at the original first, because it can be a hi-hat.

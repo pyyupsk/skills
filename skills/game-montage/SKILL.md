@@ -1,6 +1,6 @@
 ---
 name: game-montage
-description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), song edits, lyrics on walls, glowing knives, the cover and the upload to YouTube or TikTok. Use when the user asks for a montage, frag movie, kill edit, velocity edit, edit audio or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage", "ทำ edit audio" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
+description: Make a beat-synced montage from game clips (Valorant and other shooters) for Instagram, TikTok or YouTube. Find the kills, put each kill on a real hit of the song, hide the cuts, add kill and drop effects, slow motion and subtitles, blur the edges, grade to a one-color look, smooth jagged characters with AI, and mix the song with the game sound. Also covers velocity edits (slow on the hit, fast to the next one), character edits (anime or game art that moves like Live2D), song edits, lyrics on walls, glowing knives, the cover and the upload to YouTube or TikTok. Use when the user asks for a montage, frag movie, kill edit, velocity edit, anime or character edit, edit audio or game highlight, wants a cover or thumbnail for one, wants clips cut to the beat of a song, or says "ตัดต่อคลิปเกม", "ทำ montage", "ตัดคลิป valorant", "รวม kill", "ทำปก montage", "ทำ edit audio", "ทำ edit อนิเมะ", "edit ตัวละคร" or "ตัดให้ตรงจังหวะเพลง". Not for promo or explainer videos.
 license: MIT
 compatibility: Needs uv and ffmpeg. AI smoothing and smooth slow motion also need Real-ESRGAN and RIFE (ncnn-vulkan builds) and a GPU with Vulkan. Without them the montage still renders.
 ---
@@ -26,6 +26,7 @@ uv run --script <skill-folder>/montage.py <command>
 
 - Ask for the clips, the song, the length, the format (wide or vertical) and where the video goes. Ask for a video they like, and copy its effects frame by frame instead of from memory.
 - Ask for the style. In a calm edit, kills play at real speed, and `montage.py` does all of it. In a velocity edit, the picture hangs on each hit and rushes to the next one. For that, use steps 1 and 2 here, and then read [references/velocity.md](references/velocity.md) instead of steps 3 to 5.
+- If the user wants an edit of a character from drawings or trailers, with no kills, read [references/character.md](references/character.md) instead of the numbered steps.
 - Source clips are read-only. Put the JSON file and the output in a separate folder.
 - If the user does not have the rights to the song, tell them that the platform can mute or block the video.
 
@@ -42,7 +43,7 @@ For many clips, write a small script that matches a crop of the user's name in t
 
 Run `hits` on the part of the song that you want to use. Put the time of the drop in the video in `at` for the strongest kill. Compare the beat grid with the strong hits, because a tempo tool can report half or double the real tempo.
 
-If the user wants an edited song (a new beat, a vocal chop, extra bass, a real ending), read [references/song.md](references/song.md), make a WAV first, and use that as the song.
+If the user wants an edited song (a new beat, a vocal chop, extra bass, a new key, a real ending), or if a part of the song hurts the ear, read [references/song.md](references/song.md), make a WAV first, and use that as the song.
 
 ## 3. Write the plan
 

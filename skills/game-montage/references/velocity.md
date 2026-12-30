@@ -145,7 +145,7 @@ The song comes back in about 0.15 s. To find the other shots, look for a sudden 
 2. Do all AI work first, as its own step that can continue after a stop.
 3. Render the full version shot by shot, each shot to its own file without sound. One lane makes the AI pictures of the next shot on the GPU while the other lane draws the finished ones on the CPU. When the user asks for a change later, only the changed shots render again: 3 of 15 shots took 4 minutes instead of about an hour.
 4. Make the sound for the whole video in one piece, and add it when you join the parts. Sound that is joined from parts can click. Give each part its exact `duration` in the ffmpeg concat list, or the picture can move against the sound.
-5. Count the frames, compare the timing with the approved draft, and look at a sheet of each slow part for melted hands, weapons and walls.
+5. Count the frames, because joined H.264 parts can lose some. If the count is wrong, render the video in one piece. Then compare the timing with the approved draft, and look at a sheet of each slow part for melted hands, weapons and walls.
 
 Tell the user the progress in percent during a long render, and send the finished shots when they ask to see something. Count the work that is left, not the shots, because a slow shot takes many times longer than a fast one.
 
